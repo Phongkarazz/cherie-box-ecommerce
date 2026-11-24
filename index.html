@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHERIÉ BOX | Quà Tặng Cá Nhân Hóa, Quà Tốt Nghiệp & Sự Kiện Doanh Nghiệp</title>
+  <meta name="description" content="CHERIÉ BOX chuyên thiết kế hộp quà tặng cá nhân hóa, quà tốt nghiệp, quà sự kiện tổ chức giá sỉ và quà dịp lễ kèm khắc tên nắp hộp & thiệp viết tay." />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- I.4 Best Sellers chạy phía trên: Những thành phần bán chạy nhất -->
+    <section class="bestseller-ticker-section" aria-labelledby="ticker-heading">
+      <div class="container">
+        <div class="ticker-header-bar">
+          <div>
+            <span class="section-eyebrow" style="margin-bottom:0.15rem;">Best Sellers Chạy Phía Trên</span>
+            <h2 id="ticker-heading" style="font-family:var(--font-display); font-size:1.35rem; font-weight:700;">
+              Những thành phần bán chạy nhất được yêu thích trong hộp quà
+            </h2>
+          </div>
+          <div class="ticker-controls">
+            <button type="button" class="ticker-arrow-btn" id="comp-prev-btn" aria-label="Cuộn sang trái">‹</button>
+            <button type="button" class="ticker-arrow-btn" id="comp-next-btn" aria-label="Cuộn sang phải">›</button>
+          </div>
+        </div>
+        <div class="component-carousel-viewport" id="component-carousel-viewport">
+          <div class="component-carousel-track" id="bestseller-components-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Hero Section -->
+    <section class="hero-banner">
+      <div class="container hero-grid">
+        <div>
+          <span class="section-eyebrow">Bespoke Gift Studio • B2C &amp; B2B</span>
+          <h1 class="hero-title">Nghệ thuật hộp quà mang tên riêng của người nhận</h1>
+          <p class="hero-lead">
+            Tự chọn chất liệu vỏ hộp, xem trước dòng chữ khắc trên nắp Box và lời chúc thiệp theo thời gian thực. Phục vụ linh hoạt từ một món quà tốt nghiệp tinh tế đến hàng trăm phần quà sự kiện với bảng Giá sỉ tự động.
+          </p>
+          <div class="hero-cta-group">
+            <a href="./products.html" class="btn btn-primary btn-lg" id="hero-explore-btn">Khám phá Bộ sưu tập</a>
+            <a href="./product.html?id=grad-radiant-01" class="btn btn-secondary btn-lg" id="hero-customize-btn">Thử khắc tên lên Box</a>
+          </div>
+          <div class="hero-highlights">
+            <div class="hero-stat">
+              <strong>Live 1:1</strong>
+              <span>Xem trước nắp hộp &amp; thiệp</span>
+            </div>
+            <div class="hero-stat">
+              <strong>-25%</strong>
+              <span>Chiết khấu Giá sỉ sự kiện</span>
+            </div>
+            <div class="hero-stat">
+              <strong>-5%</strong>
+              <span>Tặng Voucher sau đánh giá</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-media-frame">
+          <img src="./assets/images/hero-showcase.jpg" alt="Hộp quà thủ công cao cấp CHERIÉ BOX thắt nơ lụa đỏ rượu vang và đóng dấu sáp đồng" />
+          <div class="hero-floating-caption">
+            <div>
+              <strong style="display:block; font-size:var(--text-sm);">Đóng gói thủ công &amp; Kiểm định 3 lớp</strong>
+              <span style="font-size:var(--text-xs); color:var(--text-secondary);">Cập nhật mã vận đơn trực tiếp qua chuông thông báo</span>
+            </div>
+            <a href="./products.html?cat=corporate" class="btn btn-sage btn-sm">Báo giá sỉ B2B</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Curated Sets by Category -->
+    <section class="section" aria-labelledby="featured-sets-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Tuyển chọn theo dịp tặng</span>
+            <h2 class="section-title" id="featured-sets-heading">Các Set Quà Tiêu Biểu Mùa Này</h2>
+            <p class="section-subtitle">Bao gồm What's New, Quà tốt nghiệp, Quà tặng sự kiện &amp; tổ chức và Quà tặng dịp lễ.</p>
+          </div>
+          <a href="./products.html" class="btn btn-secondary">Xem toàn bộ sản phẩm →</a>
+        </div>
+        <div class="product-grid" id="home-featured-products"></div>
+      </div>
+    </section>
+
+    <!-- I.5 Hình ảnh thành phẩm sau cùng -->
+    <section class="section section-alt" id="finished-showcase" aria-labelledby="lookbook-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Thực tế xuất xưởng</span>
+            <h2 class="section-title" id="lookbook-heading">Hình Ảnh Thành Phẩm Sau Cùng</h2>
+            <p class="section-subtitle">Cận cảnh những chiếc hộp sau khi hoàn thiện thắt nơ lụa, niêm phong sáp đồng, khắc laser nắp gỗ và lồng đèn đom đóm.</p>
+          </div>
+          <div class="lookbook-filter-tabs" id="lookbook-tabs">
+            <button type="button" class="filter-chip active" data-lb-filter="all">Tất cả thành phẩm</button>
+            <button type="button" class="filter-chip" data-lb-filter="graduation">Mùa tốt nghiệp</button>
+            <button type="button" class="filter-chip" data-lb-filter="corporate">Sự kiện &amp; Tổ chức</button>
+            <button type="button" class="filter-chip" data-lb-filter="holiday">Quà dịp lễ</button>
+          </div>
+        </div>
+        <div class="lookbook-grid" id="lookbook-grid"></div>
+      </div>
+    </section>
+
+    <!-- I.6 Feedback khách hàng -->
+    <section class="section" id="customer-feedback" aria-labelledby="feedback-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Cảm nhận thực tế</span>
+            <h2 class="section-title" id="feedback-heading">Feedback Từ Khách Hàng &amp; Ban Tổ Chức</h2>
+            <p class="section-subtitle">Hàng nghìn hộp quà đã đồng hành cùng lễ tốt nghiệp đại học, hội nghị doanh nghiệp và các dịp kỷ niệm đáng nhớ.</p>
+          </div>
+          <a href="./after-sales.html?tab=review" class="btn btn-secondary btn-sm">Viết đánh giá nhận giảm 5%</a>
+        </div>
+        <div class="feedback-grid" id="home-feedback-grid"></div>
+      </div>
+    </section>
+
+    <!-- I.7 Contact và Partners -->
+    <section class="section section-alt" id="contact-partners" aria-labelledby="partners-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Hệ sinh thái &amp; Liên hệ</span>
+            <h2 class="section-title" id="partners-heading">Đối Tác Đồng Hành &amp; Liên Hệ Đặt Quà</h2>
+          </div>
+        </div>
+
+        <div class="partners-strip" id="home-partners-strip"></div>
+
+        <div class="contact-split-box">
+          <div>
+            <span class="section-eyebrow">Tư vấn thiết kế riêng &amp; Đơn sỉ</span>
+            <h3 style="font-family:var(--font-display); font-size:1.75rem; margin-bottom:0.65rem;">
+              Liên hệ cùng đội ngũ CHERIÉ BOX
+            </h3>
+            <p style="font-size:var(--text-sm); color:var(--text-secondary); margin-bottom:1.15rem;">
+              Bạn cần phối set quà theo ngân sách riêng của CLB, khắc logo doanh nghiệp hoặc hẹn giờ giao bất ngờ? Để lại lời nhắn để nhận phản hồi trong 30 phút.
+            </p>
+            <ul style="font-size:var(--text-sm); color:var(--text-primary); display:grid; gap:0.55rem;">
+              <li>📍 <strong>Showroom:</strong> 98 Nguyễn Văn Thương, P.25, Q. Bình Thạnh, TP.HCM</li>
+              <li>📞 <strong>Hotline:</strong> 1900 6886 (8:00 – 21:30 mỗi ngày)</li>
+              <li>✉️ <strong>Email B2B:</strong> cskh@cheriebox.vn</li>
+            </ul>
+          </div>
+
+          <form id="home-contact-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="contact-name">Họ tên / Tên tổ chức</label>
+                <input type="text" id="contact-name" class="form-control" placeholder="Nguyễn Minh Anh / CLB..." required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="contact-phone">Số điện thoại / Zalo</label>
+                <input type="tel" id="contact-phone" class="form-control" placeholder="0908..." required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-need">Nhu cầu tư vấn (Số lượng dự kiến, dịp tặng...)</label>
+              <textarea id="contact-need" class="form-control" placeholder="Ví dụ: Cần 40 hộp quà sự kiện hội thảo cuối tháng 11, ngân sách 400k/hộp..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="home-contact-submit">Gửi yêu cầu tư vấn ngay</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="./js/pages/home.js"></script>
+</body>
+</html>
