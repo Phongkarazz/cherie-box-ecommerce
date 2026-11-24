@@ -163,7 +163,7 @@ function initCheckoutPage() {
           </div>
 
           <div class="checkout-panel" style="margin-bottom:0;">
-            <h2>4. Phương Thức Thanh Toán (PTTT)</h2>
+            <h2>4. Phương Thức Thanh Toán</h2>
             <div class="payment-methods-list">
               ${paymentOptions
                 .map(
@@ -191,7 +191,7 @@ function initCheckoutPage() {
           </div>
         </div>
 
-        <!-- Cột Phải: Tóm tắt đơn hàng & Nút Ấn Đặt Hàng -->
+        <!-- Cột Phải: Tóm tắt đơn hàng & Nút Đặt Hàng -->
         <aside class="checkout-panel" style="position:sticky; top:132px;">
           <h2>Tóm Tắt Đơn Quà (${totals.totalCount} hộp)</h2>
           <div style="max-height:300px; overflow-y:auto; margin-bottom:1rem;">
@@ -244,7 +244,7 @@ function initCheckoutPage() {
           </div>
 
           <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:1.25rem;" id="btn-submit-order">
-            Ấn Đặt Hàng Ngay →
+            Đặt Hàng Ngay →
           </button>
           <p style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-top:0.65rem;">
             Ngay sau khi đặt hàng, Mã vận đơn sẽ được gửi tự động vào chuông thông báo 🔔 góc phải màn hình.

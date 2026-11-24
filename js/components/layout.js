@@ -256,7 +256,7 @@ function buildFooterShell() {
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 ${escapeHtml(BRAND_CONFIG.name)}. Tự code hoàn toàn bằng HTML5, CSS3 & Vanilla JavaScript (ES6+).</span>
+          <span>© 2026 ${escapeHtml(BRAND_CONFIG.name)}. Bảo lưu mọi quyền.</span>
           <span>Tuân thủ Luật Bảo vệ quyền lợi người tiêu dùng & Nghị định 13/2023/NĐ-CP</span>
         </div>
       </div>
@@ -317,7 +317,7 @@ function injectOverlays() {
           </form>
         </div>
 
-        <!-- Sign Up View (Gmail hoặc SĐT per Wireframe I) -->
+        <!-- Sign Up View -->
         <div id="auth-signup-pane" style="display:none;">
           <form id="form-signup">
             <div class="form-group">
@@ -343,7 +343,7 @@ function injectOverlays() {
       </div>
     </div>
 
-    <!-- Account Management Modal (Thông tin TK | Cài đặt | Đổi tên TK | Đổi mật khẩu) -->
+    <!-- Account Management Modal -->
     <div class="modal-backdrop" id="account-modal-backdrop" aria-hidden="true">
       <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="account-modal-heading">
         <button type="button" class="modal-close-btn" data-close-modal="account-modal-backdrop" aria-label="Đóng">✕</button>
@@ -352,40 +352,40 @@ function injectOverlays() {
       </div>
     </div>
 
-    <!-- QR Code Share Modal for Classroom Presentation -->
+    <!-- QR Code Share Modal -->
     <div class="modal-backdrop" id="qr-modal-backdrop" aria-hidden="true">
       <div class="modal-card" style="text-align:center;" role="dialog" aria-modal="true">
         <button type="button" class="modal-close-btn" data-close-modal="qr-modal-backdrop" aria-label="Đóng">✕</button>
         <h2 class="modal-title">Trải nghiệm CHERIÉ BOX Trực tiếp</h2>
-        <p class="modal-subtitle">Quét mã QR hoặc truy cập đường dẫn bên dưới để trải nghiệm giao diện Mobile & Desktop.</p>
+        <p class="modal-subtitle">Quét mã QR hoặc mở đường dẫn bên dưới để trải nghiệm trên điện thoại & máy tính.</p>
         <div id="qr-svg-box" style="display:flex; justify-content:center; margin-block:1rem;"></div>
         <div id="qr-url-display" style="font-size:var(--text-xs); background:var(--bg-sand); padding:0.6rem; border-radius:var(--radius-xs); word-break:break-all; font-weight:600;"></div>
       </div>
     </div>
 
-    <!-- Presenter Demo Mode Widget -->
+    <!-- Quick Experience Helper Widget -->
     <div class="demo-widget" id="presenter-demo-widget">
       <div class="demo-panel" id="presenter-demo-panel">
-        <div class="demo-panel-title">🎓 Chế độ Demo Thuyết trình (7–8 phút)</div>
-        <p class="demo-panel-desc">Kích hoạt nhanh các trạng thái hệ thống ngay trên lớp để trình diễn mượt toàn bộ 7 phần wireframe:</p>
+        <div class="demo-panel-title">⚡ Lối tắt Trải nghiệm Nhanh</div>
+        <p class="demo-panel-desc">Hỗ trợ chuyển nhanh trạng thái tài khoản & đơn hàng khi thuyết trình hoặc dùng thử:</p>
         <div class="demo-btn-stack">
           <button type="button" class="demo-action-btn" id="demo-btn-quick-vip">
-            👑 1. Đăng nhập nhanh khách VIP Vàng (Mục II)
+            👑 Đăng nhập nhanh tài khoản VIP Vàng
           </button>
           <button type="button" class="demo-action-btn" id="demo-btn-deliver-latest">
-            📦 2. Giả lập Giao thành công đơn mới nhất & bắn Noti tặng Voucher 5% (Mục VI–VII)
+            📦 Xác nhận đã giao đơn mới nhất (Nhận thông báo đánh giá -5%)
           </button>
           <button type="button" class="demo-action-btn" id="demo-btn-show-qr">
-            📱 3. Hiện Mã QR Website cho Giảng viên & Lớp
+            📱 Hiển thị Mã QR chia sẻ Website
           </button>
           <button type="button" class="demo-action-btn" id="demo-btn-reset">
-            🔄 4. Khôi phục dữ liệu mẫu ban đầu
+            🔄 Khôi phục dữ liệu mặc định
           </button>
         </div>
       </div>
-      <button type="button" class="demo-fab" id="presenter-demo-toggle">
-        <span>🎓</span>
-        <span>Demo Mode</span>
+      <button type="button" class="demo-fab" id="presenter-demo-toggle" title="Mở lối tắt trải nghiệm nhanh">
+        <span>⚡</span>
+        <span>Trải nghiệm nhanh</span>
       </button>
     </div>
   `;
