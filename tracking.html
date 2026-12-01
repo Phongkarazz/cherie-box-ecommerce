@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tra Cứu Mã Vận Đơn & Hành Trình Giao Hàng | CHERIÉ BOX × GHN</title>
-  <meta name="description" content="Cổng theo dõi hành trình vận đơn thời gian thực liên kết trực tiếp từ thông báo đơn hàng CHERIÉ BOX." />
+  <title>Track Your Shipment (GHN) | CheriéBox</title>
+  <meta name="description" content="Track your CheriéBox gift shipment with your Order ID or Giao Hàng Nhanh (GHN) tracking code." />
   <link rel="stylesheet" href="./css/variables.css" />
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="stylesheet" href="./css/pages.css" />
@@ -12,37 +12,20 @@
 <body>
   <div id="site-header-mount"></div>
 
-  <main class="section" style="padding-top:1.75rem;">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Đường dẫn tra cứu">
-        <a href="./index.html">Trang chủ</a>
-        <span>/</span>
-        <strong>Cổng theo dõi vận đơn giao hàng</strong>
-      </nav>
+  <main class="section">
+    <div class="container" style="max-width:860px;">
+      <span class="eyebrow">Giao Hàng Nhanh (GHN) Logistics</span>
+      <h1 class="section-title" style="margin-bottom:0.4rem;">Track Your Gift Shipment</h1>
+      <p style="font-size:var(--text-sm); color:var(--text-secondary); margin-bottom:1.25rem;">
+        Enter your Order ID (e.g., CB-240918) or GHN Tracking Code to check live delivery milestones.
+      </p>
 
-      <div class="section-header" style="margin-bottom:1.25rem;">
-        <div>
-          <span class="section-eyebrow">Logistics Tracking Portal • GHN Express</span>
-          <h1 class="section-title">Theo Dõi Hành Trình Đơn Quà</h1>
-          <p class="section-subtitle">Nhập mã vận đơn từ thông báo chuông 🔔 để kiểm tra trạm trung chuyển, shipper giao hàng và ảnh đóng gói hộp quà.</p>
-        </div>
-      </div>
+      <form id="tracking-lookup-form" style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+        <input type="text" id="tracking-query-input" class="form-control" style="flex:1; min-width:220px;" placeholder="Enter GHN tracking code or Order ID..." />
+        <button type="submit" class="btn btn-primary">Track Order</button>
+      </form>
 
-      <!-- Thanh tìm mã vận đơn -->
-      <div class="checkout-panel" style="margin-bottom:1.5rem;">
-        <form id="tracking-search-form" style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-          <input
-            type="text"
-            id="tracking-code-input"
-            class="form-control"
-            style="flex:1; min-width:240px;"
-            placeholder="Nhập Mã vận đơn (VD: GHN894261108) hoặc Mã đơn (CB-...)"
-          />
-          <button type="submit" class="btn btn-primary">Tra cứu hành trình</button>
-        </form>
-        <div id="tracking-quick-picks" style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;"></div>
-      </div>
-
+      <div id="tracking-order-pills" style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:1.5rem;"></div>
       <div id="tracking-result-mount"></div>
     </div>
   </main>

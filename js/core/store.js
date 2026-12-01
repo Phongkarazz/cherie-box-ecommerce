@@ -1,437 +1,298 @@
 /* ==========================================================================
-   CHERIÉ BOX — Centralized Persistent State Engine (LocalStorage + Events)
-   Handles: Auth, VIP Tiers, Cart, Wholesale Pricing, Vouchers, Orders,
-            Tracking Notifications, Review->5% Voucher Loop, Complaints & Returns
+   CHERIÉ BOX V2 — Centralized Persistent State Store (LocalStorage + Events)
+   Manages: Auth, Unified Cart (Ready-Made + Gift Studio), COD Orders,
+            GHN Tracking, Delivered Notifications (Rating & 2-Option Return),
+            and Cherié Moment Community Feed (Likes, Saves, Comments, Replies).
    ========================================================================== */
 
-import { PRODUCTS, BOX_OPTIONS, CARD_TEMPLATES } from '../data/seed-data.js';
+import {
+  READY_MADE_SKUS,
+  STUDIO_ITEMS_BY_ID,
+  BOX_TYPES,
+  INITIAL_PRODUCT_REVIEWS,
+  INITIAL_MOMENTS,
+  MOMENT_HASHTAGS,
+  VN_LOCATIONS,
+  calculateReadyMadePrice,
+  calculateCustomBoxTotal
+} from '../data/catalog.js';
 
-const STORAGE_KEY = 'cherie_box_store_v1';
+const STORAGE_KEY = 'cherie_box_v2_state';
 
-export const VIP_TIERS = [
-  { id: 'member', name: 'Thành viên Thân thiết', shortLabel: 'Member', minSpent: 0, discountPct: 0, icon: '🎗️' },
-  { id: 'silver', name: 'Hạng Bạc (Silver)', shortLabel: 'VIP Silver', minSpent: 1500000, discountPct: 3, icon: '🥈' },
-  { id: 'gold', name: 'Hạng Vàng (Gold)', shortLabel: 'VIP Gold', minSpent: 5000000, discountPct: 5, icon: '👑' },
-  { id: 'diamond', name: 'VIP Kim Cương', shortLabel: 'VIP Diamond', minSpent: 15000000, discountPct: 10, icon: '💎' }
+export const RETURN_REASONS = [
+  { id: 'damaged', label: 'Damaged / Defective Item' },
+  { id: 'wrong_item', label: 'Wrong Item Received' }
 ];
 
-export const VALID_RETURN_REASONS = [
-  { id: 'missing', label: 'Giao thiếu thành phần / thiếu số lượng sản phẩm', valid: true },
-  { id: 'damaged', label: 'Sản phẩm bị hư hỏng, vỡ hoặc móp biến dạng khi nhận', valid: true },
-  { id: 'wrong_item', label: 'Giao sai hàng / sai mẫu box hoặc sai nội dung khắc tên', valid: true },
-  { id: 'change_mind', label: 'Đổi ý / Không còn nhu cầu sử dụng (Không áp dụng đổi trả)', valid: false }
-];
-
-export function formatVND(amount) {
-  const num = Math.max(0, Math.round(Number(amount) || 0));
-  return num.toLocaleString('vi-VN') + 'đ';
-}
-
-/* Mục IV Wireframe: Tính đơn giá tự động theo mốc Giá sỉ */
-export function getWholesaleTierInfo(basePrice, quantity) {
-  const qty = Math.max(1, Number(quantity) || 1);
-  if (qty >= 100) {
-    return { tierLabel: 'Giá sỉ Tổ chức (100+ hộp)', discountPct: 25, unitPrice: Math.round(basePrice * 0.75), isWholesale: true };
-  }
-  if (qty >= 30) {
-    return { tierLabel: 'Giá sỉ Sự kiện (30–99 hộp)', discountPct: 18, unitPrice: Math.round(basePrice * 0.82), isWholesale: true };
-  }
-  if (qty >= 10) {
-    return { tierLabel: 'Giá sỉ Nhóm/CLB (10–29 hộp)', discountPct: 10, unitPrice: Math.round(basePrice * 0.90), isWholesale: true };
-  }
-  return { tierLabel: 'Giá bán lẻ (1–9 hộp)', discountPct: 0, unitPrice: basePrice, isWholesale: false };
-}
-
-export function getVipTierBySpent(totalSpent = 0) {
-  let current = VIP_TIERS[0];
-  for (const tier of VIP_TIERS) {
-    if (totalSpent >= tier.minSpent) current = tier;
-  }
-  const nextIdx = VIP_TIERS.indexOf(current) + 1;
-  const nextTier = nextIdx < VIP_TIERS.length ? VIP_TIERS[nextIdx] : null;
-  return { current, nextTier };
-}
-
-function buildInitialState() {
-  const defaultDemoOrder = {
-    orderId: 'CB-261108',
-    trackingCode: 'GHN894261108',
-    createdAt: '20/11/2026 14:30',
-    status: 'delivered', // 'processing' | 'shipping' | 'delivered'
+function createInitialState() {
+  const sampleDeliveredOrder = {
+    orderId: 'CB-240918',
+    trackingCode: 'GHN84240918',
+    createdAt: 'Nov 28, 2026 • 14:20',
+    status: 'delivered',
     customer: {
-      fullName: 'Nguyễn Minh Khuê',
+      fullName: 'Emma Nguyen',
       phone: '0908246810',
-      email: 'minhkhue.ftu@gmail.com',
-      address: 'Cơ sở II ĐH Ngoại Thương, Số 15 Đường D5, Phường 25, Quận Bình Thạnh, TP.HCM'
+      email: 'emma.nguyen@cheriebox.vn',
+      city: 'Ho Chi Minh City',
+      district: 'District 1',
+      address: '42 Nguyen Hue Boulevard, Ben Nghe Ward'
     },
-    paymentMethod: 'VietQR — Chuyển khoản ngân hàng',
+    paymentMethod: 'Cash on Delivery (COD)',
     items: [
       {
-        productId: 'grad-radiant-01',
-        productName: 'Set Quà Tốt Nghiệp "Tân Cử Nhân Rạng Rỡ"',
-        image: './assets/images/grad-gift-box.jpg',
-        quantity: 2,
-        unitPrice: 450000,
-        boxId: 'box-burgundy',
-        boxName: 'Hộp Nam Châm Đỏ Rượu Vang Đóng Sáp Đồng',
-        boxFee: 45000,
-        boxEngraving: 'Tân Cử Nhân Minh Khuê',
-        cardId: 'card-grad',
-        cardName: 'Thiệp Vinh Danh Tân Cử Nhân',
-        cardMessage: 'Chúc mừng lễ tốt nghiệp rực rỡ và hành trình mới thật thành công!'
+        cartItemId: 'seed-item-1',
+        type: 'ready-made',
+        skuId: 'birthday-bliss-grand',
+        designId: 'birthday-bliss',
+        title: 'Birthday Bliss — Grand',
+        sizeLabel: 'Grand',
+        image: './assets/images/birthday-bliss-box.jpg',
+        itemsSummary: 'Scented Candle, Hand Cream, Ceramic Mug, Chocolate Box, Mini Plushie',
+        lidName: 'Happy Birthday Chloe',
+        cardNote: 'Wishing you the brightest year ahead!',
+        quantity: 1,
+        basePrice: 649000,
+        engravingFee: 70000,
+        unitPrice: 719000
       }
     ],
-    subtotal: 990000,
-    discountAmount: 0,
-    shippingFee: 0,
-    total: 990000,
-    reviewed: false
+    subtotal: 719000,
+    shippingFee: 25000,
+    total: 744000,
+    rated: false,
+    returnSubmitted: false
   };
 
   return {
     currentUser: null,
     users: [
       {
-        id: 'u-demo-gold',
-        name: 'Nguyễn Minh Khuê',
-        email: 'minhkhue.ftu@gmail.com',
-        phone: '0908246810',
+        id: 'u-emma',
+        name: 'Emma Nguyen',
+        handle: '@emma.nguyen',
+        email: 'emma.nguyen@cheriebox.vn',
         password: 'Password123',
-        provider: 'email',
-        totalSpent: 5450000, // Hạng Vàng (VIP Gold)
-        defaultAddress: 'Số 15 Đường D5, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
-        savedAddresses: [
-          'Số 15 Đường D5, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
-          'Tòa nhà Bitexco, Số 2 Hải Triều, Quận 1, TP. Hồ Chí Minh'
-        ],
-        settings: {
-          orderPushNoti: true,
-          promoEmails: true
-        }
+        phone: '0908246810',
+        city: 'Ho Chi Minh City',
+        district: 'District 1',
+        address: '42 Nguyen Hue Boulevard, Ben Nghe Ward',
+        provider: 'email'
       }
     ],
     cart: [],
-    vouchers: [
-      {
-        code: 'CHAOCHERIE',
-        discountPct: 5,
-        maxDiscount: 80000,
-        desc: 'Ưu đãi chào mừng khách hàng mới giảm 5% (tối đa 80.000đ)',
-        used: false,
-        source: 'welcome'
-      }
-    ],
-    orders: [defaultDemoOrder],
+    orders: [sampleDeliveredOrder],
     notifications: [
       {
-        id: 'noti-init-ship',
-        type: 'shipping',
-        title: 'Mã vận đơn GHN894261108 — Đơn #CB-261108',
-        message: 'Kiện quà của bạn đã được bàn giao cho Giao Hàng Nhanh. Nhấn để theo dõi lộ trình giao hàng.',
-        link: './tracking.html?code=GHN894261108',
-        ctaText: 'Theo dõi vận đơn →',
-        orderId: 'CB-261108',
-        trackingCode: 'GHN894261108',
-        unread: true,
-        createdAt: '21/11/2026 09:15'
+        id: 'noti-seed-delivered',
+        type: 'delivered',
+        orderId: 'CB-240918',
+        trackingCode: 'GHN84240918',
+        title: 'Order #CB-240918 Delivered Successfully',
+        message: 'Your Birthday Bliss (Grand) gift box has been delivered via GHN. Rate your experience or report an issue below.',
+        createdAt: 'Yesterday • 16:45',
+        unread: true
       },
       {
-        id: 'noti-init-review',
-        type: 'review_invite',
-        title: 'Đánh giá đơn #CB-261108 — Nhận ngay Voucher giảm 5%!',
-        message: 'Đơn hàng #CB-261108 đã giao thành công. Hãy chia sẻ đánh giá kèm hình ảnh để nhận mã giảm 5% cho đơn sau.',
-        link: './after-sales.html?tab=review&order=CB-261108',
-        ctaText: 'Đánh giá nhận giảm 5% →',
-        orderId: 'CB-261108',
-        unread: true,
-        createdAt: '22/11/2026 16:40'
+        id: 'noti-seed-shipped',
+        type: 'shipping',
+        orderId: 'CB-240918',
+        trackingCode: 'GHN84240918',
+        title: 'Shipment Dispatched — Tracking GHN84240918',
+        message: 'Order #CB-240918 was handed over to Giao Hàng Nhanh (GHN). Tap to view delivery milestones.',
+        link: './tracking.html?code=GHN84240918',
+        createdAt: 'Nov 28, 2026 • 17:10',
+        unread: false
       }
     ],
-    stockOverrides: {},
-    customReviews: {}, // { [productId]: [reviewObj, ...] }
-    complaints: [],
-    returns: []
+    productReviews: JSON.parse(JSON.stringify(INITIAL_PRODUCT_REVIEWS)),
+    returns: [],
+    moments: JSON.parse(JSON.stringify(INITIAL_MOMENTS)),
+    hashtags: [...MOMENT_HASHTAGS]
   };
 }
 
-let memoryFallback = null;
+let memoryStore = null;
 
 export function getState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const initial = buildInitialState();
-      saveState(initial, false);
-      return initial;
+      const fresh = createInitialState();
+      saveState(fresh, false);
+      return fresh;
     }
     return JSON.parse(raw);
   } catch {
-    if (!memoryFallback) memoryFallback = buildInitialState();
-    return memoryFallback;
+    if (!memoryStore) memoryStore = createInitialState();
+    return memoryStore;
   }
 }
 
 export function saveState(nextState, emit = true) {
-  memoryFallback = nextState;
+  memoryStore = nextState;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
   } catch {
-    // Fallback in restricted environments
+    // Fallback to in-memory state when storage is unavailable
   }
-  if (emit && typeof window !== 'undefined') {
+  if (emit && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(new CustomEvent('cherie:statechange', { detail: nextState }));
   }
 }
 
-export function resetDemoState() {
-  const fresh = buildInitialState();
+export function resetStateToDefaults() {
+  const fresh = createInitialState();
   saveState(fresh, true);
   return fresh;
 }
 
-/* ======================== CATALOG HELPERS ======================== */
-
-export function getAllProducts() {
-  const state = getState();
-  return PRODUCTS.map((p) => {
-    const stock = state.stockOverrides[p.id] !== undefined ? state.stockOverrides[p.id] : p.stock;
-    const extraReviews = state.customReviews[p.id] || [];
-    const allReviews = [...extraReviews, ...p.reviews];
-    const avgRating = allReviews.length
-      ? (allReviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / allReviews.length).toFixed(1)
-      : '5.0';
-    return {
-      ...p,
-      stock,
-      reviews: allReviews,
-      avgRating: Number(avgRating),
-      reviewCount: allReviews.length
-    };
-  });
+export function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-export function getProductById(productId) {
-  return getAllProducts().find((p) => p.id === productId) || getAllProducts()[0];
-}
+/* ==========================================================================
+   Authentication (Sign In -> Transitions Header Button to User Silhouette)
+   ========================================================================== */
 
-/* ======================== AUTH & ACCOUNT ======================== */
-
-export function loginWithCredentials({ identifier, password }) {
+export function signInWithEmail({ email, password }) {
   const state = getState();
-  const clean = (identifier || '').trim().toLowerCase();
-  const user = state.users.find(
-    (u) => u.email.toLowerCase() === clean || u.phone === clean
-  );
-  if (!user) {
-    throw new Error('Không tìm thấy tài khoản với Email/SĐT này. Bạn có thể đăng ký mới hoặc bấm đăng nhập Google/Facebook.');
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const found = state.users.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (!found) {
+    throw new Error('No account found with that email. Try signing up or using Google / Facebook.');
   }
-  if (user.password !== password) {
-    throw new Error('Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.');
+  if (found.password !== password) {
+    throw new Error('Incorrect password. Please try again.');
   }
-  state.currentUser = { ...user };
+  state.currentUser = { ...found };
   saveState(state);
   return state.currentUser;
 }
 
-export function loginWithSocialProvider(provider = 'google') {
+export function signUpWithEmail({ name, email, password }) {
   const state = getState();
-  const socialProfile =
+  const cleanName = (name || '').trim();
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (cleanName.length < 2) throw new Error('Please enter your full name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+  if (!password || password.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
+  }
+  if (state.users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+    throw new Error('An account with this email already exists.');
+  }
+  const handle = '@' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+  const newUser = {
+    id: 'u-' + Date.now(),
+    name: cleanName,
+    handle: handle || '@cherie.guest',
+    email: cleanEmail,
+    password,
+    phone: '',
+    city: 'Ho Chi Minh City',
+    district: 'District 1',
+    address: '',
+    provider: 'email'
+  };
+  state.users.push(newUser);
+  state.currentUser = { ...newUser };
+  saveState(state);
+  return state.currentUser;
+}
+
+export function signInWithSocial(provider = 'google') {
+  const state = getState();
+  const socialUser =
     provider === 'facebook'
       ? {
-          id: 'u-fb-user',
-          name: 'Trần Bảo Ngọc',
-          email: 'baongoc.fb@cherie-social.vn',
+          id: 'u-fb-claire',
+          name: 'Claire Tran',
+          handle: '@claire.tran',
+          email: 'claire.tran@facebook.example',
+          password: 'SocialLogin123',
           phone: '0912345678',
-          password: 'SocialAuth123',
-          provider: 'facebook',
-          totalSpent: 2100000, // Hạng Bạc
-          defaultAddress: '224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh',
-          savedAddresses: ['224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh'],
-          settings: { orderPushNoti: true, promoEmails: true }
+          city: 'Ho Chi Minh City',
+          district: 'District 3',
+          address: '128 Vo Van Tan Street',
+          provider: 'facebook'
         }
       : {
           ...state.users[0],
           provider: 'google'
         };
-
-  const existingIdx = state.users.findIndex((u) => u.email === socialProfile.email);
-  if (existingIdx === -1) {
-    state.users.push(socialProfile);
+  if (!state.users.some((u) => u.email === socialUser.email)) {
+    state.users.push(socialUser);
   }
-  state.currentUser = existingIdx >= 0 ? { ...state.users[existingIdx] } : socialProfile;
+  state.currentUser = { ...socialUser };
   saveState(state);
   return state.currentUser;
 }
 
-export function registerAccount({ name, method, contact, password }) {
-  const state = getState();
-  const cleanContact = (contact || '').trim();
-  if (!name || name.trim().length < 2) {
-    throw new Error('Vui lòng nhập họ tên hiển thị hợp lệ.');
-  }
-  if (method === 'phone') {
-    if (!/^0\d{9}$/.test(cleanContact)) {
-      throw new Error('Số điện thoại cần gồm 10 chữ số bắt đầu bằng số 0 (ví dụ: 0908123456).');
-    }
-  } else {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact)) {
-      throw new Error('Địa chỉ Gmail không đúng định dạng (ví dụ: tenban@gmail.com).');
-    }
-  }
-  if (!password || password.length < 6) {
-    throw new Error('Mật khẩu cần tối thiểu 6 ký tự.');
-  }
-
-  const dup = state.users.find(
-    (u) =>
-      (method === 'phone' && u.phone === cleanContact) ||
-      (method !== 'phone' && u.email.toLowerCase() === cleanContact.toLowerCase())
-  );
-  if (dup) {
-    throw new Error('Tài khoản Gmail/SĐT này đã được đăng ký trước đó.');
-  }
-
-  const newUser = {
-    id: 'u-' + Date.now(),
-    name: name.trim(),
-    email: method === 'phone' ? `${cleanContact}@phone.cheriebox.vn` : cleanContact,
-    phone: method === 'phone' ? cleanContact : '0900000000',
-    password,
-    provider: method,
-    totalSpent: 0,
-    defaultAddress: '98 Nguyễn Văn Thương, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
-    savedAddresses: ['98 Nguyễn Văn Thương, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh'],
-    settings: { orderPushNoti: true, promoEmails: true }
-  };
-
-  state.users.push(newUser);
-  state.currentUser = { ...newUser };
-  state.notifications.unshift({
-    id: 'noti-welcome-' + Date.now(),
-    type: 'account',
-    title: 'Chào mừng thành viên mới của CHERIÉ BOX!',
-    message: 'Tài khoản của bạn đã sẵn sàng kèm mã ưu đãi CHAOCHERIE giảm 5% trong Ví Voucher.',
-    link: './products.html',
-    ctaText: 'Khám phá hộp quà →',
-    unread: true,
-    createdAt: 'Vừa xong'
-  });
-  saveState(state);
-  return state.currentUser;
-}
-
-export function logoutUser() {
+export function signOutUser() {
   const state = getState();
   state.currentUser = null;
   saveState(state);
 }
 
-export function updateAccountName(newName) {
-  if (!newName || newName.trim().length < 2) {
-    throw new Error('Tên tài khoản mới cần từ 2 ký tự trở lên.');
-  }
+/* ==========================================================================
+   Catalog Reviews & Ratings Lookup
+   ========================================================================== */
+
+export function getReviewsForDesign(designId) {
   const state = getState();
-  if (!state.currentUser) throw new Error('Vui lòng đăng nhập trước.');
-  state.currentUser.name = newName.trim();
-  const idx = state.users.findIndex((u) => u.id === state.currentUser.id);
-  if (idx >= 0) state.users[idx].name = newName.trim();
-  saveState(state);
-  return state.currentUser;
+  return state.productReviews[designId] || [];
 }
 
-export function updateAccountPassword(oldPass, newPass) {
-  const state = getState();
-  if (!state.currentUser) throw new Error('Vui lòng đăng nhập trước.');
-  const idx = state.users.findIndex((u) => u.id === state.currentUser.id);
-  const currentPass = idx >= 0 ? state.users[idx].password : state.currentUser.password;
-  if (oldPass !== currentPass) {
-    throw new Error('Mật khẩu hiện tại không chính xác.');
-  }
-  if (!newPass || newPass.length < 6) {
-    throw new Error('Mật khẩu mới cần tối thiểu 6 ký tự.');
-  }
-  state.currentUser.password = newPass;
-  if (idx >= 0) state.users[idx].password = newPass;
-  saveState(state);
+export function getDesignRatingStats(designId) {
+  const list = getReviewsForDesign(designId);
+  if (!list.length) return { avg: 5.0, count: 0 };
+  const sum = list.reduce((acc, r) => acc + Number(r.stars || 5), 0);
+  return { avg: Number((sum / list.length).toFixed(1)), count: list.length };
 }
 
-export function updateAccountProfileAndSettings({ phone, defaultAddress, orderPushNoti, promoEmails }) {
-  const state = getState();
-  if (!state.currentUser) throw new Error('Vui lòng đăng nhập trước.');
-  if (phone) state.currentUser.phone = phone.trim();
-  if (defaultAddress) {
-    const addr = defaultAddress.trim();
-    state.currentUser.defaultAddress = addr;
-    if (!state.currentUser.savedAddresses.includes(addr)) {
-      state.currentUser.savedAddresses.unshift(addr);
-    }
-  }
-  state.currentUser.settings = {
-    orderPushNoti: Boolean(orderPushNoti),
-    promoEmails: Boolean(promoEmails)
-  };
-  const idx = state.users.findIndex((u) => u.id === state.currentUser.id);
-  if (idx >= 0) state.users[idx] = { ...state.currentUser };
-  saveState(state);
-  return state.currentUser;
-}
+/* ==========================================================================
+   Shopping Cart (Ready-Made SKUs + Custom Gift Studio Boxes)
+   ========================================================================== */
 
-/* ======================== SHOPPING CART ======================== */
-
-export function addToCart({
-  productId,
-  quantity = 1,
-  boxId = 'box-ivory',
-  boxEngraving = '',
-  cardId = 'card-grad',
-  cardMessage = '',
-  cardFont = 'script'
-}) {
-  const state = getState();
-  const product = getProductById(productId);
-  const box = BOX_OPTIONS.find((b) => b.id === boxId) || BOX_OPTIONS[0];
-  const card = CARD_TEMPLATES.find((c) => c.id === cardId) || CARD_TEMPLATES[0];
+export function addReadyMadeToCart({ skuId, quantity = 1, lidName = '', cardNote = '' }) {
+  const sku = READY_MADE_SKUS.find((s) => s.id === skuId);
+  if (!sku) throw new Error('Selected gift box was not found.');
   const qty = Math.max(1, Number(quantity) || 1);
+  const cleanLid = (lidName || '').trim();
+  const cleanNote = (cardNote || '').trim();
+  const pricing = calculateReadyMadePrice(sku.price, cleanLid);
 
-  if (qty > product.stock) {
-    throw new Error(`Sản phẩm hiện chỉ còn ${product.stock} hộp trong kho.`);
-  }
+  const state = getState();
+  const signature = `rm||${sku.id}||${cleanLid}||${cleanNote}`;
+  const existing = state.cart.find((c) => c.signature === signature);
 
-  const signature = [
-    product.id,
-    box.id,
-    boxEngraving.trim(),
-    card.id,
-    cardMessage.trim(),
-    cardFont
-  ].join('||');
-
-  const existing = state.cart.find((item) => item.signature === signature);
   if (existing) {
-    existing.quantity = Math.min(product.stock, existing.quantity + qty);
-    const tier = getWholesaleTierInfo(product.basePrice, existing.quantity);
-    existing.unitPrice = tier.unitPrice;
-    existing.wholesaleLabel = tier.tierLabel;
+    existing.quantity += qty;
   } else {
-    const tier = getWholesaleTierInfo(product.basePrice, qty);
     state.cart.push({
       cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       signature,
-      productId: product.id,
-      productName: product.name,
-      basePrice: product.basePrice,
-      unitPrice: tier.unitPrice,
-      wholesaleLabel: tier.tierLabel,
-      image: product.images[0],
+      type: 'ready-made',
+      skuId: sku.id,
+      designId: sku.designId,
+      title: `${sku.name} — ${sku.sizeLabel}`,
+      sizeLabel: sku.sizeLabel,
+      image: sku.images[0],
+      itemsSummary: sku.itemsIncluded.join(', '),
+      lidName: cleanLid,
+      cardNote: cleanNote,
       quantity: qty,
-      boxId: box.id,
-      boxName: box.name,
-      boxFee: box.fee,
-      boxEngraving: boxEngraving.trim(),
-      cardId: card.id,
-      cardName: card.name,
-      cardMessage: cardMessage.trim(),
-      cardFont
+      basePrice: pricing.basePrice,
+      engravingFee: pricing.engravingFee,
+      unitPrice: pricing.unitTotal
     });
   }
 
@@ -439,21 +300,67 @@ export function addToCart({
   return state.cart;
 }
 
-export function updateCartItemQty(cartItemId, deltaOrExact, isExact = false) {
+export function addCustomStudioBoxToCart({ boxSizeId, itemsMap = {}, lidName = '', cardNote = '', quantity = 1 }) {
+  const box = BOX_TYPES[boxSizeId];
+  if (!box) throw new Error('Please choose a valid box type (Petite or Grand).');
+
+  const calc = calculateCustomBoxTotal(boxSizeId, itemsMap);
+  if (calc.itemCount < box.minItems || calc.itemCount > box.maxItems) {
+    throw new Error(
+      `${box.name} box requires ${box.minItems} to ${box.maxItems} items (currently ${calc.itemCount} selected).`
+    );
+  }
+
+  const cleanLid = (lidName || '').trim();
+  const cleanNote = (cardNote || '').trim();
+  const itemEntries = Object.entries(itemsMap)
+    .filter(([, q]) => Number(q) > 0)
+    .map(([id, q]) => {
+      const item = STUDIO_ITEMS_BY_ID[id];
+      return { id, name: item.name, price: item.price, qty: Number(q), image: item.image };
+    });
+
+  const summary = itemEntries.map((i) => `${i.name} ×${i.qty}`).join(', ');
+  const state = getState();
+  const signature = `studio||${box.id}||${summary}||${cleanLid}||${cleanNote}`;
+  const existing = state.cart.find((c) => c.signature === signature);
+
+  if (existing) {
+    existing.quantity += Math.max(1, Number(quantity) || 1);
+  } else {
+    state.cart.push({
+      cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      signature,
+      type: 'custom-studio',
+      skuId: `custom-${box.id}`,
+      designId: 'custom-studio',
+      title: `Custom Gift Box — ${box.name}`,
+      sizeLabel: box.name,
+      image: itemEntries[0]?.image || box.image,
+      itemsSummary: summary,
+      customItems: itemEntries,
+      lidName: cleanLid,
+      cardNote: cleanNote,
+      quantity: Math.max(1, Number(quantity) || 1),
+      basePrice: calc.total,
+      engravingFee: 0, // Free in The Gift Studio
+      unitPrice: calc.total
+    });
+  }
+
+  saveState(state);
+  return state.cart;
+}
+
+export function updateCartQty(cartItemId, delta) {
   const state = getState();
   const idx = state.cart.findIndex((i) => i.cartItemId === cartItemId);
   if (idx === -1) return;
-  const item = state.cart[idx];
-  const product = getProductById(item.productId);
-  const nextQty = isExact ? Number(deltaOrExact) : item.quantity + Number(deltaOrExact);
-
+  const nextQty = state.cart[idx].quantity + Number(delta);
   if (nextQty <= 0) {
     state.cart.splice(idx, 1);
   } else {
-    item.quantity = Math.min(product.stock, nextQty);
-    const tier = getWholesaleTierInfo(item.basePrice, item.quantity);
-    item.unitPrice = tier.unitPrice;
-    item.wholesaleLabel = tier.tierLabel;
+    state.cart[idx].quantity = nextQty;
   }
   saveState(state);
 }
@@ -464,129 +371,119 @@ export function removeCartItem(cartItemId) {
   saveState(state);
 }
 
-export function getCartTotals(voucherCode = '') {
+export function getCartSummary(city = 'Ho Chi Minh City') {
   const state = getState();
-  const itemsSubtotal = state.cart.reduce(
-    (sum, item) => sum + (item.unitPrice + item.boxFee) * item.quantity,
-    0
-  );
-  const totalCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-
-  let vipDiscount = 0;
-  let vipPct = 0;
-  if (state.currentUser) {
-    const { current } = getVipTierBySpent(state.currentUser.totalSpent);
-    vipPct = current.discountPct;
-    vipDiscount = Math.round((itemsSubtotal * vipPct) / 100);
-  }
-
-  let voucherDiscount = 0;
-  let appliedVoucher = null;
-  if (voucherCode) {
-    const clean = voucherCode.trim().toUpperCase();
-    const found = state.vouchers.find((v) => v.code.toUpperCase() === clean && !v.used);
-    if (found && itemsSubtotal > 0) {
-      appliedVoucher = found;
-      const rawDiscount = Math.round((itemsSubtotal * found.discountPct) / 100);
-      voucherDiscount = found.maxDiscount ? Math.min(found.maxDiscount, rawDiscount) : rawDiscount;
-    }
-  }
-
-  const shippingFee = itemsSubtotal === 0 || itemsSubtotal >= 500000 || vipPct >= 5 ? 0 : 30000;
-  const grandTotal = Math.max(0, itemsSubtotal - vipDiscount - voucherDiscount + shippingFee);
-
+  const count = state.cart.reduce((s, i) => s + i.quantity, 0);
+  const subtotal = state.cart.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const loc = VN_LOCATIONS[city] || VN_LOCATIONS['Ho Chi Minh City'];
+  const shippingFee = count === 0 ? 0 : loc.shippingFee;
   return {
-    totalCount,
-    itemsSubtotal,
-    vipPct,
-    vipDiscount,
-    appliedVoucher,
-    voucherDiscount,
+    count,
+    subtotal,
     shippingFee,
-    grandTotal
+    eta: loc.eta,
+    total: subtotal + shippingFee
   };
 }
 
-/* ======================== CHECKOUT & SHIPPING NOTI ======================== */
+/* ==========================================================================
+   COD Checkout, GHN Tracking & Post-Delivery Rating / Return Flows
+   ========================================================================== */
 
-export function placeOrder({ customer, paymentMethod, voucherCode }) {
+export function placeCodOrder({ fullName, phone, email, city, district, address }) {
   const state = getState();
   if (!state.cart.length) {
-    throw new Error('Giỏ hàng đang trống. Vui lòng chọn ít nhất 1 sản phẩm.');
+    throw new Error('Your cart is empty. Please add a gift box before completing your order.');
   }
-  if (!customer?.fullName || !customer?.phone || !customer?.address) {
-    throw new Error('Vui lòng điền đầy đủ Họ tên, Số điện thoại và Địa chỉ nhận hàng.');
-  }
-
-  const totals = getCartTotals(voucherCode);
-  const suffix = String(Math.floor(100000 + Math.random() * 900000));
-  const orderId = `CB-${suffix}`;
-  const trackingCode = `GHN84${suffix}`;
-  const nowStr = new Date().toLocaleString('vi-VN', { hour12: false });
-
-  // Deduct stock
-  for (const item of state.cart) {
-    const prod = getProductById(item.productId);
-    state.stockOverrides[item.productId] = Math.max(0, prod.stock - item.quantity);
+  if (!fullName?.trim() || !phone?.trim() || !email?.trim() || !address?.trim()) {
+    throw new Error('Please fill in all required Personal and Delivery Information fields.');
   }
 
-  // Mark 1-time voucher as used
-  if (totals.appliedVoucher) {
-    const vIdx = state.vouchers.findIndex((v) => v.code === totals.appliedVoucher.code);
-    if (vIdx >= 0) state.vouchers[vIdx].used = true;
-  }
+  const summary = getCartSummary(city);
+  const codeNum = String(Math.floor(100000 + Math.random() * 900000));
+  const orderId = `CB-${codeNum}`;
+  const trackingCode = `GHN84${codeNum}`;
+  const createdAt = new Date().toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
 
-  // Accumulate VIP spending if logged in
-  if (state.currentUser) {
-    state.currentUser.totalSpent += totals.grandTotal;
-    if (customer.address && !state.currentUser.savedAddresses.includes(customer.address)) {
-      state.currentUser.savedAddresses.push(customer.address);
-    }
-    const uIdx = state.users.findIndex((u) => u.id === state.currentUser.id);
-    if (uIdx >= 0) state.users[uIdx] = { ...state.currentUser };
-  }
-
-  const newOrder = {
+  const order = {
     orderId,
     trackingCode,
-    createdAt: nowStr,
+    createdAt,
     status: 'shipping',
-    customer,
-    paymentMethod,
+    customer: {
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      city: city || 'Ho Chi Minh City',
+      district: district || 'District 1',
+      address: address.trim()
+    },
+    paymentMethod: 'Cash on Delivery (COD)',
     items: [...state.cart],
-    subtotal: totals.itemsSubtotal,
-    discountAmount: totals.vipDiscount + totals.voucherDiscount,
-    appliedVoucherCode: totals.appliedVoucher ? totals.appliedVoucher.code : null,
-    shippingFee: totals.shippingFee,
-    total: totals.grandTotal,
-    reviewed: false
+    subtotal: summary.subtotal,
+    shippingFee: summary.shippingFee,
+    total: summary.total,
+    rated: false,
+    returnSubmitted: false
   };
 
-  state.orders.unshift(newOrder);
+  state.orders.unshift(order);
   state.cart = [];
 
-  // Mục VI Wireframe: Thông báo mã vận đơn trên Noti -> dẫn tới web theo dõi đơn
   state.notifications.unshift({
     id: 'noti-ship-' + Date.now(),
     type: 'shipping',
-    title: `Mã vận đơn ${trackingCode} — Đơn #${orderId}`,
-    message: `Đơn hàng #${orderId} đã có mã vận đơn giao hàng. Nhấn để chuyển tới cổng theo dõi hành trình đơn.`,
-    link: `./tracking.html?code=${trackingCode}`,
-    ctaText: 'Theo dõi đơn hàng ngay →',
     orderId,
     trackingCode,
-    unread: true,
-    createdAt: 'Vừa xong'
+    title: `Order #${orderId} Confirmed — Tracking ${trackingCode}`,
+    message: `Your gift order is being prepared for Giao Hàng Nhanh (GHN). Tap to track your shipment.`,
+    link: `./tracking.html?code=${trackingCode}`,
+    createdAt: 'Just now',
+    unread: true
   });
 
   saveState(state);
-  return newOrder;
+  return order;
+}
+
+export function markOrderAsDelivered(orderIdOrLatest = null) {
+  const state = getState();
+  const order = orderIdOrLatest
+    ? state.orders.find((o) => o.orderId === orderIdOrLatest || o.trackingCode === orderIdOrLatest)
+    : state.orders[0];
+  if (!order) throw new Error('No order found to mark as delivered.');
+
+  order.status = 'delivered';
+  const exists = state.notifications.some(
+    (n) => n.type === 'delivered' && n.orderId === order.orderId
+  );
+  if (!exists) {
+    state.notifications.unshift({
+      id: 'noti-deliv-' + Date.now(),
+      type: 'delivered',
+      orderId: order.orderId,
+      trackingCode: order.trackingCode,
+      title: `Order #${order.orderId} Delivered Successfully`,
+      message: `Your gift box has been delivered via GHN! You can leave a rating or request a return below.`,
+      createdAt: 'Just now',
+      unread: true
+    });
+  }
+
+  saveState(state);
+  return order;
 }
 
 export function markNotificationRead(notiId) {
   const state = getState();
-  const target = state.notifications.find((n) => n.id === notiId);
-  if (target) target.unread = false;
+  const found = state.notifications.find((n) => n.id === notiId);
+  if (found) found.unread = false;
   saveState(state);
 }
 
@@ -598,178 +495,176 @@ export function markAllNotificationsRead() {
   saveState(state);
 }
 
-export function advanceOrderToDelivered(orderIdOrLatest = null) {
+/* Inline Notification Action 1: Rating (Stars + Text Comment ONLY, NO media upload) */
+export function submitOrderRating({ orderId, stars, comment }) {
   const state = getState();
-  const order = orderIdOrLatest
-    ? state.orders.find((o) => o.orderId === orderIdOrLatest || o.trackingCode === orderIdOrLatest)
-    : state.orders[0];
-  if (!order) throw new Error('Chưa có đơn hàng nào để cập nhật trạng thái.');
+  const order = state.orders.find((o) => o.orderId === orderId);
+  if (!order) throw new Error('Order not found.');
+  if (order.rated) throw new Error('You have already submitted a rating for this order.');
 
-  order.status = 'delivered';
+  const numStars = Math.min(5, Math.max(1, Number(stars) || 5));
+  const cleanComment = (comment || '').trim();
+  if (cleanComment.length < 3) {
+    throw new Error('Please write a brief review comment before submitting.');
+  }
 
-  // Mục VII Wireframe: Thông báo mời review trên Noti -> giảm 5% cho 1 đơn hàng sau
-  const alreadyInvited = state.notifications.some(
-    (n) => n.type === 'review_invite' && n.orderId === order.orderId
-  );
-  if (!alreadyInvited) {
-    state.notifications.unshift({
-      id: 'noti-rv-' + Date.now(),
-      type: 'review_invite',
-      title: `Đơn #${order.orderId} đã giao! Đánh giá nhận Voucher giảm 5%`,
-      message: 'Cảm ơn bạn đã mua sắm tại Cherié Box. Hãy đánh giá sao & hình ảnh để nhận ngay mã giảm 5% cho 1 đơn sau!',
-      link: `./after-sales.html?tab=review&order=${order.orderId}`,
-      ctaText: 'Đánh giá nhận mã 5% →',
-      orderId: order.orderId,
-      unread: true,
-      createdAt: 'Vừa xong'
+  const author = state.currentUser ? state.currentUser.name : order.customer.fullName;
+  const dateStr = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+
+  for (const item of order.items) {
+    const key = item.designId || 'birthday-bliss';
+    if (!state.productReviews[key]) state.productReviews[key] = [];
+    state.productReviews[key].unshift({
+      id: 'rev-' + Date.now(),
+      author,
+      stars: numStars,
+      date: dateStr,
+      comment: cleanComment
     });
   }
 
+  order.rated = true;
   saveState(state);
   return order;
 }
 
-/* ======================== VII. AFTER-SALES FLOWS ======================== */
-
-/* VII.1: Review & đánh giá -> Tặng mã giảm 5% cho 1 đơn hàng sau */
-export function submitOrderReview({ orderId, rating, comment, mediaList = [], mediaType = 'image' }) {
+/* Inline Notification Action 2: Return (Strictly 2 Options: Damaged or Wrong Item + Photo/Video) */
+export function submitOrderReturn({ orderId, reason, mediaAttached, mediaName = '' }) {
   const state = getState();
-  const order = state.orders.find((o) => o.orderId.toUpperCase() === (orderId || '').trim().toUpperCase());
-  if (!order) {
-    throw new Error('Không tìm thấy mã đơn hàng để đánh giá.');
-  }
-  if (order.reviewed) {
-    throw new Error('Đơn hàng này đã được đánh giá và nhận Voucher giảm 5% trước đó.');
-  }
-  if (!comment || comment.trim().length < 5) {
-    throw new Error('Vui lòng chia sẻ cảm nhận tối thiểu 5 ký tự.');
-  }
+  const order = state.orders.find((o) => o.orderId === orderId);
+  if (!order) throw new Error('Order not found.');
+  if (order.returnSubmitted) throw new Error('A return request has already been submitted for this order.');
 
-  const authorName = state.currentUser ? state.currentUser.name : order.customer.fullName;
-  const vipLabel = state.currentUser
-    ? getVipTierBySpent(state.currentUser.totalSpent).current.name
-    : 'Khách hàng Đã mua';
-
-  for (const item of order.items) {
-    if (!state.customReviews[item.productId]) {
-      state.customReviews[item.productId] = [];
-    }
-    state.customReviews[item.productId].unshift({
-      id: 'rv-user-' + Date.now(),
-      author: authorName,
-      vipBadge: vipLabel,
-      rating: Number(rating) || 5,
-      date: new Date().toLocaleDateString('vi-VN'),
-      boxChosen: item.boxName,
-      comment: comment.trim(),
-      media: mediaList.length ? mediaList : [item.image],
-      mediaType
-    });
+  const validReason = RETURN_REASONS.find((r) => r.id === reason);
+  if (!validReason) {
+    throw new Error('Returns are strictly accepted only for Damaged/Defective Items or Wrong Items Received.');
+  }
+  if (!mediaAttached) {
+    throw new Error('Please upload a supporting photo or video of the issue before submitting.');
   }
 
-  order.reviewed = true;
-
-  const rewardCode = 'THANKYOU5-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-  const newVoucher = {
-    code: rewardCode,
-    discountPct: 5,
-    maxDiscount: null,
-    desc: `Giảm 5% cho 1 đơn hàng tiếp theo (Quà tri ân đánh giá đơn #${order.orderId})`,
-    used: false,
-    source: 'review_reward'
+  const record = {
+    returnId: 'RET-' + Math.floor(1000 + Math.random() * 9000),
+    orderId: order.orderId,
+    reasonId: validReason.id,
+    reasonLabel: validReason.label,
+    mediaName: mediaName || 'evidence-upload',
+    status: 'Submitted — Pending CHERIÉ BOX Verification',
+    createdAt: new Date().toLocaleString('en-US')
   };
-  state.vouchers.unshift(newVoucher);
 
-  state.notifications.unshift({
-    id: 'noti-voucher-' + Date.now(),
-    type: 'voucher_reward',
-    title: `Tặng bạn mã ${rewardCode} — Giảm 5% đơn tiếp theo!`,
-    message: `Cảm ơn đánh giá của bạn cho đơn #${order.orderId}. Mã đã được lưu vào Ví Voucher của bạn.`,
-    link: './products.html',
-    ctaText: 'Dùng mã mua sắm ngay →',
-    unread: true,
-    createdAt: 'Vừa xong'
-  });
-
+  order.returnSubmitted = true;
+  state.returns.unshift(record);
   saveState(state);
-  return { order, voucher: newVoucher };
+  return record;
 }
 
-/* VII.2: Khiếu nại đơn hàng -> nhập mã đơn, tình trạng gặp phải, hình ảnh/video */
-export function submitOrderComplaint({ orderId, issueSummary, mediaAttached }) {
-  const state = getState();
-  const cleanId = (orderId || '').trim().toUpperCase();
-  if (!cleanId) throw new Error('Vui lòng nhập Mã đơn hàng cần khiếu nại.');
-  if (!issueSummary || issueSummary.trim().length < 8) {
-    throw new Error('Vui lòng mô tả chi tiết tình trạng bạn gặp phải.');
-  }
+/* ==========================================================================
+   Cherié Moment Community Feed (Hashtags, Upload, Likes, Saves, Replies)
+   ========================================================================== */
 
-  const ticket = {
-    ticketId: 'KN-' + String(Math.floor(1000 + Math.random() * 9000)),
-    orderId: cleanId,
-    issueSummary: issueSummary.trim(),
-    hasMedia: Boolean(mediaAttached),
-    status: 'Đang ưu tiên xử lý (Phản hồi trong 2h)',
-    createdAt: new Date().toLocaleString('vi-VN', { hour12: false })
+export function createMomentPost({ title, feeling, story, hashtag, image }) {
+  const state = getState();
+  const cleanStory = (story || '').trim();
+  const cleanTag = (hashtag || 'Birthday').replace(/^#/, '').trim();
+  if (!cleanStory) throw new Error('Please share a short thought or story for your moment.');
+  if (!cleanTag) throw new Error('Please select a hashtag to categorize your post.');
+
+  const authorHandle = state.currentUser ? state.currentUser.handle : '@cherie.guest';
+  const newPost = {
+    id: 'mom-' + Date.now(),
+    title: (title || '').trim() || 'A Moment to Cherish',
+    author: authorHandle,
+    feeling: (feeling || '').trim() || 'Feeling joyful ✨',
+    story: cleanStory,
+    hashtag: cleanTag,
+    image: image || './assets/images/moment-unboxing-joy.jpg',
+    likes: 1,
+    saves: 0,
+    likedByMe: true,
+    savedByMe: false,
+    createdAt: 'Just now',
+    comments: []
   };
 
-  state.complaints.unshift(ticket);
-  state.notifications.unshift({
-    id: 'noti-kn-' + Date.now(),
-    type: 'support',
-    title: `Đã tiếp nhận khiếu nại #${ticket.ticketId} cho đơn ${cleanId}`,
-    message: 'Bộ phận Chăm sóc khách hàng đã nhận hình ảnh/video minh chứng và sẽ liên hệ lại trong 2 giờ.',
-    link: './after-sales.html?tab=complaint',
-    ctaText: 'Xem hồ sơ khiếu nại →',
-    unread: true,
-    createdAt: 'Vừa xong'
-  });
-
+  if (!state.hashtags.includes(cleanTag)) {
+    state.hashtags.unshift(cleanTag);
+  }
+  state.moments.unshift(newPost);
   saveState(state);
-  return ticket;
+  return newPost;
 }
 
-/* VII.3: Trả hàng -> mã đơn, lý do (chỉ chấp nhận thiếu, hư hỏng, sai hàng) -> xác nhận, nhập STK */
-export function submitReturnRequest({ orderId, reasonId, note, bankName, bankAccountNumber, bankAccountHolder }) {
+export function toggleMomentLike(postId) {
   const state = getState();
-  const cleanId = (orderId || '').trim().toUpperCase();
-  if (!cleanId) throw new Error('Vui lòng nhập Mã đơn hàng cần trả.');
-
-  const reasonObj = VALID_RETURN_REASONS.find((r) => r.id === reasonId);
-  if (!reasonObj || !reasonObj.valid) {
-    throw new Error('Chính sách trả hàng chỉ chấp nhận 3 lý do: Thiếu hàng, Hư hỏng, hoặc Sai hàng.');
-  }
-  if (!bankName || !bankAccountNumber || !bankAccountHolder) {
-    throw new Error('Vui lòng nhập đầy đủ Ngân hàng, Số tài khoản (STK) và Tên chủ tài khoản để nhận hoàn tiền.');
-  }
-  if (!/^\d{6,19}$/.test(bankAccountNumber.replace(/\s+/g, ''))) {
-    throw new Error('Số tài khoản ngân hàng chỉ bao gồm chữ số (từ 6–19 số).');
-  }
-
-  const retRecord = {
-    returnId: 'TH-' + String(Math.floor(1000 + Math.random() * 9000)),
-    orderId: cleanId,
-    reasonLabel: reasonObj.label,
-    note: (note || '').trim(),
-    bankName: bankName.trim(),
-    bankAccountNumber: bankAccountNumber.replace(/\s+/g, ''),
-    bankAccountHolder: bankAccountHolder.trim().toUpperCase(),
-    status: 'Đã duyệt điều kiện trả hàng — Đang chuyển khoản hoàn tiền',
-    createdAt: new Date().toLocaleString('vi-VN', { hour12: false })
-  };
-
-  state.returns.unshift(retRecord);
-  state.notifications.unshift({
-    id: 'noti-ret-' + Date.now(),
-    type: 'return',
-    title: `Xác nhận trả hàng #${retRecord.returnId} — Đơn ${cleanId}`,
-    message: `Yêu cầu hoàn tiền về STK ${retRecord.bankAccountNumber} (${retRecord.bankName}) đã được xác nhận.`,
-    link: './after-sales.html?tab=return',
-    ctaText: 'Xem chi tiết hoàn tiền →',
-    unread: true,
-    createdAt: 'Vừa xong'
-  });
-
+  const post = state.moments.find((m) => m.id === postId);
+  if (!post) return null;
+  post.likedByMe = !post.likedByMe;
+  post.likes = Math.max(0, post.likes + (post.likedByMe ? 1 : -1));
   saveState(state);
-  return retRecord;
+  return post;
+}
+
+export function toggleMomentSave(postId) {
+  const state = getState();
+  const post = state.moments.find((m) => m.id === postId);
+  if (!post) return null;
+  post.savedByMe = !post.savedByMe;
+  post.saves = Math.max(0, post.saves + (post.savedByMe ? 1 : -1));
+  saveState(state);
+  return post;
+}
+
+export function addMomentComment(postId, text) {
+  const clean = (text || '').trim();
+  if (!clean) throw new Error('Please write a comment before posting.');
+  const state = getState();
+  const post = state.moments.find((m) => m.id === postId);
+  if (!post) throw new Error('Post not found.');
+
+  const author = state.currentUser ? state.currentUser.handle : '@cherie.guest';
+  const newComment = {
+    id: 'cmt-' + Date.now(),
+    author,
+    text: clean,
+    likes: 0,
+    likedByMe: false,
+    replies: []
+  };
+  post.comments.push(newComment);
+  saveState(state);
+  return post;
+}
+
+export function toggleCommentLike(postId, commentId) {
+  const state = getState();
+  const post = state.moments.find((m) => m.id === postId);
+  const cmt = post?.comments.find((c) => c.id === commentId);
+  if (!cmt) return null;
+  cmt.likedByMe = !cmt.likedByMe;
+  cmt.likes = Math.max(0, cmt.likes + (cmt.likedByMe ? 1 : -1));
+  saveState(state);
+  return post;
+}
+
+export function addCommentReply(postId, commentId, replyText) {
+  const clean = (replyText || '').trim();
+  if (!clean) throw new Error('Please enter a reply.');
+  const state = getState();
+  const post = state.moments.find((m) => m.id === postId);
+  const cmt = post?.comments.find((c) => c.id === commentId);
+  if (!cmt) throw new Error('Comment not found.');
+
+  const author = state.currentUser ? state.currentUser.handle : '@cherie.guest';
+  cmt.replies.push({
+    id: 'rep-' + Date.now(),
+    author,
+    text: clean
+  });
+  saveState(state);
+  return post;
 }

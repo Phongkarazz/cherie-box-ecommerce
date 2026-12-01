@@ -30,7 +30,7 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
 | **Payment Methods** | v1 included COD, VietQR, MoMo, ZaloPay; `chatbot.docx` mandates **COD only**. | Checkout supports **Cash on Delivery (COD) exclusively**—eliminating payment friction and visual clutter. |
 | **Delivery Fee** | `chatbot.docx` Sec. 6 & 9 state GHN shipping fee is calculated separately at checkout, while Sec. 8 FAQ contradicted this ("included in price"). | Standardize everywhere: **GHN delivery fee is calculated separately** based on delivery zone/weight and displayed transparently in the Checkout Order Summary before confirmation. |
 | **Post-Delivery Notification Actions** | `specific.docx` specifies two inline buttons (**`Rating`** without photo/video + **`Return`** with strictly 2 reasons + photo/video), while `chatbot.docx` referred to a `"Complain"` button / `"feedback corner"`. | Delivery confirmation notification embeds exactly two action buttons at the bottom: **`Rating`** (Stars + Text Comment only) and **`Return`** (strictly 2 options: *Damaged/Defective Item* or *Wrong Item Received* + Photo/Video upload + Submit). |
-| **Personalization Fees** | `chatbot.docx` mentions optional lid engraving & card message but lists no separate fee. | Keep **Lid Name Engraving** and **Personalized Greeting Card** **Complimentary (`0 VND`)** (parameterized via a single config constant `CUSTOMIZATION_FEES` so pricing can be adjusted effortlessly without rewriting logic). |
+| **Personalization Fees** | `image_3.png` specifies `70.000` for Ready-Made lid engraving while `image_5.png` specifies `Free` in The Gift Studio (and `Free` for all Greeting Cards). | **Ready-Made Box Lid Engraving = `+70,000 VND`** (optional); **The Gift Studio Lid Engraving = `Free` (`0 VND`)**; **Greeting Card Note = `Free` (`0 VND`)** everywhere. |
 | **Phantom SKU ("Sweet Moments Box")** | `chatbot.docx` Sec. 9 listed `"Sweet Moments Box"` for Valentine's Day, which does not exist in the official 16-SKU catalog. | Enforce a strict **Single Source of Truth Catalog** (`16 Ready-Made SKUs`, `15 Everyday Picks`, `12 Christmas Seasonal Picks`). All UI views and Chatbot recommendations read from this exact dataset. |
 
 ---
@@ -38,8 +38,8 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
 ## 3. Brand Identity, Contact & Visual System
 
 ### 3.1 Brand Essence
-- **Brand Name:** `CHERIÉ BOX`
-- **Tagline Slot:** Optional/empty in header until the team finalizes a rhyming tagline (`BRAND_CONFIG.tagline = ''`).
+- **Brand Name:** `CHERIÉ BOX` (`CheriéBox` wordmark)
+- **Hero Tagline:** *"A moment to cherish / A memory to keep"* (displayed on Home and Cherié Moment hero banners; top navbar remains clean).
 - **Mission:** *"To make every gift more meaningful by turning personal thoughts into thoughtful gestures and moments worth cherishing."*
 - **Core Values:**
   1. **Personalization** — Every gift reflects the recipient's personality and preferences.

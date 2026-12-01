@@ -1,46 +1,40 @@
-# CHERIÉ BOX — Bespoke Gift E-Commerce Platform
+# CHERIÉ BOX V2 — Boutique Personalized Gifting E-Commerce Platform
 
-Website thương mại điện tử chuyên về **Hộp quà tặng cá nhân hóa & Quà tặng sự kiện/tổ chức** được tự lập trình hoàn toàn (**100% Pure HTML5, Vanilla CSS3 & ES6 Modular JavaScript**) cho đồ án giữa kỳ môn Thương mại Điện tử.
+> *"A moment to cherish — A memory to keep."*
 
-## Tính năng nổi bật (Bao phủ 100% Wireframe I → VII)
+**CHERIÉ BOX V2** is a 100% English boutique e-commerce platform built from scratch using **Pure HTML5, Vanilla CSS3, and Modular ES6 JavaScript** (zero external UI frameworks). Both the interactive storefront and the consultative **AI Gift Assistant Chatbot** share a single centralized product source of truth ([`js/data/catalog.js`](./js/data/catalog.js)).
 
-- **Trang chủ & Nhận diện**: Top bar dẫn tới Fanpage ở chính giữa phía trên; băng chuyền *Best-seller components* chạy đầu trang; khu vực *Hình ảnh thành phẩm sau cùng (Lookbook)*, *Feedback khách hàng* và *Đối tác & Liên hệ*.
-- **Tài khoản & Hạng thành viên VIP**: Đăng nhập (Google, Facebook, Email) & Đăng ký (Gmail hoặc SĐT); hiển thị Avatar, biểu tượng Hạng thành viên cạnh tài khoản và menu trải xuống đủ 5 mục (*Thông tin tài khoản, Cài đặt, Đổi tên tài khoản, Đổi mật khẩu, Đăng xuất*).
-- **Danh mục sản phẩm thông minh**: Tự động xếp *Sản phẩm mới nhất* lên đầu và *Sản phẩm bán chạy* ở phía dưới; lọc theo 4 danh mục (*What's New, Quà tốt nghiệp, Quà sự kiện & tổ chức, Quà dịp lễ*), lọc mức giá và sắp xếp.
-- **Chi tiết sản phẩm, Giá sỉ B2B & Live Customizer**: Xem trước trực tiếp tên in trên nắp Box & nội dung thiệp chúc mừng theo từng phím gõ; chọn 4 loại vỏ Box; tự động áp dụng 4 bậc *Giá sỉ* (giảm tới 25% khi đặt từ 10/30/100+ hộp); xem sản phẩm liên quan và đánh giá kèm ảnh/video.
-- **Đặt hàng & Vận đơn thời gian thực**: Chọn địa chỉ mặc định hoặc sửa sang địa chỉ khác, áp dụng Voucher, chọn PTTT (COD, VietQR, MoMo, ZaloPay); tự động bắn thông báo *Mã vận đơn GHN* lên chuông `Noti` dẫn thẳng tới cổng theo dõi lộ trình giao hàng.
-- **Chăm sóc Sau mua hàng khép kín**:
-  1. Đánh giá đơn hàng (sao, bình luận, ảnh/video) $\rightarrow$ Tự động phát hành mã **Voucher giảm 5%** cho 1 đơn hàng tiếp theo.
-  2. Gửi khiếu nại đơn hàng kèm minh chứng.
-  3. Yêu cầu trả hàng kiểm tra chặt 3 lý do hợp lệ (*Thiếu hàng, Hư hỏng, Sai hàng*) và nhập **Số tài khoản ngân hàng (STK)** nhận hoàn tiền.
+---
 
-## Cách thêm Tagline cho nhóm sau khi chốt câu có vần
+## Key Features (Covering All 8 Wireframe Views)
 
-Mở file [`js/data/seed-data.js`](./js/data/seed-data.js) và điền câu tagline vào biến `tagline` ở dòng đầu tiên:
+1. **Home (`index.html`)** — Top promotional bar (`CHRISTMAS SALE UP TO 20%`), global header (`CheriéBox`, live search, Notification Bell, `Sign In` → User Icon, Cart Drawer), 4-tab navigation (`HOME | SHOP | GIFT STUDIO | CHERIÉ MOMENT`), Hero showcase, *The Gift Studio* split banner, *Create Your "Moment"* strip, and *Shop By Occasion* cards.
+2. **Shop (`shop.html`)** — Simultaneous multi-criteria filtering across Occasion (`All`, `Christmas`, `Birthday`, `Graduation`, `Special Event` + Holiday sub-tags), collapsible `Price` buckets (`Under 300,000đ`, `300,000đ – 500,000đ`, `500,000đ – 900,000đ`, `Above 900,000đ`), `Box` sizes (`Petite`, `Grand`), 6-mode Sort dropdown, and parabolic **Fly-to-Cart** micro-interaction.
+3. **Ready-Made Product Detail (`product.html`)** — Square stage with `[Box | Box Lid]` toggle and `‹/›` image slider, Petite/Grand variant switcher, optional **Name on Gift Box (`+70,000đ`)** with live gold-foil lid preview, **Free** Greeting Card note, and real-time `FEEDBACK & RATING` feed.
+4. **The Gift Studio — Views 4 & 5 (`gift-studio.html`)** — Guided 4-step builder (`Choose Box` → `Choose Items` → `Personalize` → `Review & Order`), `Petite` (`45,000đ`, `1–4 items`) & `Grand` (`65,000đ`, `5–8 items`) capacities, `Everyday Picks` (5 sub-category pills) & flat `Seasonal Picks` grid, sticky `Your Gift Box` live interior tray + `Box Lid` preview, and **Free** lid/card personalization.
+5. **Cherié Moment — Views 6 & 7 (`cherie-moment.html`)** — Scrollable `#Hashtag` filter bar, categorized Story Upload modal (`Photo` + `Caption` + `Select Hashtags`), and split-screen Post Detail modal with `Previous`/`Next` navigation, Like/Save counters, and nested comment replies.
+6. **COD Checkout & GHN Tracking — View 8 (`checkout.html`, `order-success.html`, `tracking.html`)** — Cascading Vietnam Province/District/Ward selector, **Cash on Delivery (COD) only** payment, GHN shipping calculation (`30,000đ`, **Free Shipping** from `699,000đ`), and Notification Bell drawer with inline **Rating** (stars + comment) and **2-option Return** (*Damaged/Defective* or *Wrong Item* + photo/video evidence).
+7. **Consultative AI Gift Assistant (`js/core/chatbot-engine.js`, `js/components/chatbot-widget.js`)** — Floating bottom-right widget powered directly by [`js/data/catalog.js`](./js/data/catalog.js) and [`chatbotguidelines.md`](./chatbotguidelines.md), supporting bilingual English/Vietnamese consultation, strict budget-cap filtering, `>900,000đ` *Grand Gift Studio* guidance, and quick-reply chips.
 
-```javascript
-export const BRAND_CONFIG = {
-  name: 'CHERIÉ BOX',
-  tagline: 'Điền câu tagline có vần của nhóm vào đây',
-  // ...
-};
-```
+---
 
-## Chạy thử tại máy (Local Server)
+## Project Specifications & Documentation
+
+- Product & UX Specification: [`product.specifics.md`](./product.specifics.md)
+- AI Gift Assistant Guidelines: [`chatbotguidelines.md`](./chatbotguidelines.md)
+- V2 Implementation Plan (PDF): [`docs/CHERIE_BOX_V2_Implementation_Plan.pdf`](./docs/CHERIE_BOX_V2_Implementation_Plan.pdf)
+- V1 Snapshot Backup: Git branch `v1-backup` / tag `v1.0-snapshot`
+
+---
+
+## Running Locally & Automated Verification
 
 ```bash
+# Start local HTTP server
 python3 -m http.server 8080
-```
 
-Sau đó mở trình duyệt tại địa chỉ cổng `8080`.
-
-## Kiểm thử tự động
-
-```bash
+# Syntax check + V2 unit tests + HTML/SEO/asset audit
+find ./js -name "*.js" -exec node --check {} +
 node ./tests/store.test.mjs
 python3 ./tests/audit_site.py
 ```
-
-## Tài liệu Báo cáo & Worksheet đi kèm
-
-Xem chi tiết phân tích Mô hình kinh doanh, bảng ánh xạ **SDLC**, mô hình **7Cs** và kịch bản thuyết trình 7–8 phút tại [`docs/SDLC_AND_WORKSHEET_GUIDE.md`](./docs/SDLC_AND_WORKSHEET_GUIDE.md).

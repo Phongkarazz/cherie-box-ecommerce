@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cherié Moment — Every Gift Tells a Story | CheriéBox</title>
+  <meta name="description" content="Explore heartfelt gifting stories on Cherié Moment. Browse by hashtag, share your own unboxing photo, and connect with our community." />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- Hero Banner (Wireframe View 6) -->
+    <section class="home-hero">
+      <div class="container home-hero-grid">
+        <div>
+          <span class="hero-brand-script" style="display:block;">CheriéBox</span>
+          <p class="hero-tagline-lines" style="margin-bottom:0;">
+            A moment to cherish<br />
+            A memory to keep
+          </p>
+        </div>
+        <div class="hero-img-card">
+          <img src="./assets/images/moment-unboxing-joy.jpg" alt="Hands untying a burgundy silk ribbon on a CheriéBox gift" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Centered Header + Composer Bar -->
+        <div style="text-align:center; margin-bottom:1.65rem;">
+          <h1 class="section-title" style="font-size:var(--text-3xl); letter-spacing:0.03em;">CHERIÉ MOMENT</h1>
+          <p style="font-family:var(--font-display); font-size:1.45rem; color:var(--text-secondary); font-style:italic;">
+            Every gift tells a story
+          </p>
+        </div>
+
+        <div class="moment-composer-bar">
+          <span style="width:36px; height:36px; border-radius:50%; background:var(--bg-sand); display:grid; place-items:center; flex-shrink:0;">👤</span>
+          <input
+            type="text"
+            id="quick-moment-trigger-input"
+            style="flex:1; border:none; outline:none; background:transparent; font-size:var(--text-sm);"
+            placeholder="Share your moment..."
+            readonly
+          />
+          <button type="button" class="btn btn-primary btn-sm" id="open-upload-moment-btn">+ Upload</button>
+        </div>
+
+        <!-- Dynamic Feed View (View 6) OR Post Detail View (View 7) -->
+        <div id="cherie-moment-mount"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create / Upload New Moment Modal (Select Hashtag to Categorize) -->
+  <div class="modal-backdrop" id="upload-moment-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="upload-moment-heading">
+      <button type="button" class="modal-close-btn" data-close-modal="upload-moment-modal" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="upload-moment-heading">Share Your Cherié Moment</h2>
+      <p class="modal-subtitle">Upload a gift photo, share your feeling, and select a hashtag to categorize your post.</p>
+
+      <form id="form-create-moment">
+        <div class="form-group">
+          <label class="form-label" for="moment-title-input">Post Header / Title</label>
+          <input type="text" id="moment-title-input" class="form-control" placeholder="e.g., Sweetest Birthday Morning" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="moment-feeling-input">Feeling</label>
+          <input type="text" id="moment-feeling-input" class="form-control" placeholder="e.g., Feeling so happy 😊" value="Feeling so happy 😊" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="moment-hashtag-select"># Select Hashtag *</label>
+          <select id="moment-hashtag-select" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="moment-story-input">Your Story *</label>
+          <textarea id="moment-story-input" class="form-control" placeholder="I want to share..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="moment-photo-file">Upload Photo (Optional — defaults to studio unboxing shot)</label>
+          <input type="file" id="moment-photo-file" class="form-control" accept="image/*" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Publish Moment</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="./js/pages/cherie-moment.js"></script>
+</body>
+</html>

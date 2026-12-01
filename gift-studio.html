@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Gift Studio — Build Your Custom Gift Box | CheriéBox</title>
+  <meta name="description" content="Pick It, Make It, Give It. Choose a Petite or Grand signature gift box, select Everyday and Christmas items, engrave the lid for free, and preview live." />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- Studio Hero Banner (Wireframe View 4) -->
+    <section class="home-hero" style="background:var(--bg-sand);">
+      <div class="container home-hero-grid">
+        <div>
+          <span class="eyebrow">The Gift Studio</span>
+          <h1 class="section-title" style="font-size:var(--text-3xl); line-height:1.18; margin-bottom:0.85rem;">
+            Pick It<br />
+            Make It<br />
+            Give It
+          </h1>
+          <p style="font-size:var(--text-sm); color:var(--text-secondary); max-width:440px;">
+            Choose a Petite (1–4 items) or Grand (5–8 items) signature box, handpick every treasure inside, and add complimentary lid engraving &amp; a personal greeting card.
+          </p>
+        </div>
+        <div class="hero-img-card">
+          <img src="./assets/images/studio-craft-banner.jpg" alt="Custom gift crafting flatlay in The Gift Studio" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:1rem;">
+      <div class="container">
+        <!-- 4-Stage Stepper Bar (Wireframe Views 4 & 5) -->
+        <div class="studio-stepper-bar" id="studio-stepper-bar">
+          <button type="button" class="studio-step-pill active" data-studio-stage="1">① Choose Box Type</button>
+          <span class="studio-step-line"></span>
+          <button type="button" class="studio-step-pill" data-studio-stage="2">② Select Items</button>
+          <span class="studio-step-line"></span>
+          <button type="button" class="studio-step-pill" data-studio-stage="3">③ Customize Box</button>
+          <span class="studio-step-line"></span>
+          <button type="button" class="studio-step-pill" data-studio-stage="4">④ Preview</button>
+        </div>
+
+        <div id="gift-studio-mount"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="./js/pages/gift-studio.js"></script>
+</body>
+</html>

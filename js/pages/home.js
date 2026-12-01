@@ -1,146 +1,121 @@
 /* ==========================================================================
-   CHERIÉ BOX — Homepage Controller (Wireframe I & II)
+   CHERIÉ BOX V2 — Home Page Controller (Wireframe View 1)
    ========================================================================== */
 
-import {
-  BEST_SELLER_COMPONENTS,
-  LOOKBOOK_FINISHED,
-  CUSTOMER_FEEDBACKS,
-  PARTNERS
-} from '../data/seed-data.js';
-import { getAllProducts } from '../core/store.js';
-import { initSharedLayout, showToast } from '../components/layout.js';
-import { renderProductCard, escapeHtml } from '../components/product-card.js';
+import { READY_MADE_SKUS, OCCASIONS, formatVND } from '../data/catalog.js';
+import { addReadyMadeToCart, escapeHtml } from '../core/store.js';
+import { initLayout, showToast } from '../components/layout.js';
+import { triggerFlyToCart } from '../components/fly-to-cart.js';
 
-initSharedLayout('home');
+initLayout('home');
 
-// 1. Render Best-Seller Components Carousel at top of Homepage
-const compTrack = document.getElementById('bestseller-components-track');
-const compViewport = document.getElementById('component-carousel-viewport');
+// 1. Render Best-Sellers Carousel with Previous / Next Arrows
+const bsTrack = document.getElementById('bestsellers-track');
+const bsViewport = document.getElementById('bestsellers-viewport');
+const bestSellers = READY_MADE_SKUS.filter((s) => s.isBestSeller);
 
-if (compTrack) {
-  compTrack.innerHTML = BEST_SELLER_COMPONENTS.map(
-    (c) => `
-      <a href="./product.html?id=${encodeURIComponent(c.linkedProductId)}" class="component-chip-card">
-        <img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" class="component-chip-img" />
-        <div class="component-chip-info">
-          <div class="component-chip-rank">${escapeHtml(c.rank)}</div>
-          <div class="component-chip-name">${escapeHtml(c.name)}</div>
-          <div class="component-chip-sold">${escapeHtml(c.soldLabel)}</div>
-        </div>
-      </a>
-    `
-  ).join('');
-}
-
-document.getElementById('comp-prev-btn')?.addEventListener('click', () => {
-  compViewport?.scrollBy({ left: -300, behavior: 'smooth' });
-});
-document.getElementById('comp-next-btn')?.addEventListener('click', () => {
-  compViewport?.scrollBy({ left: 300, behavior: 'smooth' });
-});
-
-// Gentle auto-scroll on component ticker (pauses on hover)
-let autoTickerPaused = false;
-compViewport?.addEventListener('mouseenter', () => { autoTickerPaused = true; });
-compViewport?.addEventListener('mouseleave', () => { autoTickerPaused = false; });
-
-setInterval(() => {
-  if (!compViewport || autoTickerPaused) return;
-  const maxScroll = compViewport.scrollWidth - compViewport.clientWidth;
-  if (maxScroll <= 10) return;
-  if (compViewport.scrollLeft >= maxScroll - 8) {
-    compViewport.scrollTo({ left: 0, behavior: 'smooth' });
-  } else {
-    compViewport.scrollBy({ left: 285, behavior: 'smooth' });
-  }
-}, 4200);
-
-// 2. Render 4 Featured Gift Sets (1 from each category)
-function renderFeaturedProducts() {
-  const grid = document.getElementById('home-featured-products');
-  if (!grid) return;
-  const all = getAllProducts();
-  const featuredIds = ['new-symphony-01', 'grad-radiant-01', 'corp-prestige-01', 'hol-velvet-01'];
-  const featured = featuredIds.map((id) => all.find((p) => p.id === id)).filter(Boolean);
-  grid.innerHTML = featured.map(renderProductCard).join('');
-}
-renderFeaturedProducts();
-window.addEventListener('cherie:statechange', renderFeaturedProducts);
-
-// 3. Render Finished Gift Box Lookbook with Category Tabs
-const lookbookGrid = document.getElementById('lookbook-grid');
-function renderLookbook(filterTag = 'all') {
-  if (!lookbookGrid) return;
-  const items =
-    filterTag === 'all'
-      ? LOOKBOOK_FINISHED
-      : LOOKBOOK_FINISHED.filter((item) => item.tag === filterTag || item.tag === 'all');
-
-  lookbookGrid.innerHTML = items
+if (bsTrack) {
+  bsTrack.innerHTML = bestSellers
     .map(
-      (item) => `
-      <article class="lookbook-card ${item.featured && filterTag === 'all' ? 'featured' : ''}">
-        <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
-        <div class="lookbook-caption">
-          <span class="section-eyebrow" style="margin-bottom:0.2rem;">${escapeHtml(item.categoryLabel)}</span>
-          <h3>${escapeHtml(item.title)}</h3>
-          <p>${escapeHtml(item.desc)}</p>
+      (sku) => `
+      <article class="product-card">
+        <a href="./product.html?id=${encodeURIComponent(sku.id)}" class="product-card-img-wrap">
+          <div class="product-card-badge-slot">
+            ${sku.badge ? `<span class="badge ${sku.badge === 'Sale' ? 'badge-sale' : 'badge-bestseller'}">${escapeHtml(sku.badge)}</span>` : ''}
+          </div>
+          <img src="${escapeHtml(sku.images[0])}" alt="${escapeHtml(sku.name)} (${escapeHtml(sku.sizeLabel)})" loading="lazy" />
+        </a>
+        <div class="product-card-body">
+          <span class="product-card-kicker">${escapeHtml(sku.occasionLabel)} • ${escapeHtml(sku.sizeLabel)}</span>
+          <h3 class="product-card-title">
+            <a href="./product.html?id=${encodeURIComponent(sku.id)}">${escapeHtml(sku.name)}</a>
+          </h3>
+          <p class="product-card-items">${escapeHtml(sku.itemsIncluded.join(', '))}</p>
+          <div class="product-card-price">${formatVND(sku.price)}</div>
+          <div class="product-card-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-buy-sku="${escapeHtml(sku.id)}">Buy Now</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-add-sku="${escapeHtml(sku.id)}" data-sku-img="${escapeHtml(sku.images[0])}">Add to Cart</button>
+          </div>
         </div>
       </article>
     `
     )
     .join('');
 }
-renderLookbook('all');
 
-document.querySelectorAll('[data-lb-filter]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-lb-filter]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderLookbook(btn.dataset.lbFilter);
-  });
+document.getElementById('bs-prev-btn')?.addEventListener('click', () => {
+  bsViewport?.scrollBy({ left: -340, behavior: 'smooth' });
+});
+document.getElementById('bs-next-btn')?.addEventListener('click', () => {
+  bsViewport?.scrollBy({ left: 340, behavior: 'smooth' });
 });
 
-// 4. Render Customer Feedbacks
-const feedbackGrid = document.getElementById('home-feedback-grid');
-if (feedbackGrid) {
-  feedbackGrid.innerHTML = CUSTOMER_FEEDBACKS.map(
-    (fb) => `
-      <article class="feedback-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="star-rating">${'★'.repeat(fb.stars)}</span>
-          <span class="badge badge-wholesale">${escapeHtml(fb.tier)}</span>
+bsTrack?.addEventListener('click', (e) => {
+  const buyBtn = e.target.closest('[data-buy-sku]');
+  if (buyBtn) {
+    addReadyMadeToCart({ skuId: buyBtn.dataset.buySku, quantity: 1 });
+    window.location.href = './checkout.html';
+    return;
+  }
+  const addBtn = e.target.closest('[data-add-sku]');
+  if (addBtn) {
+    addReadyMadeToCart({ skuId: addBtn.dataset.addSku, quantity: 1 });
+    triggerFlyToCart(addBtn, addBtn.dataset.skuImg);
+    showToast('Added gift box to your cart!');
+  }
+});
+
+// 2. Right-Hand Sliding Showcase for "New For Christmas"
+const xmasSlides = READY_MADE_SKUS.filter((s) => s.isChristmasPromo);
+let xmasIdx = 0;
+
+function renderXmasSlide() {
+  const slide = xmasSlides[xmasIdx];
+  if (!slide) return;
+  const imgEl = document.getElementById('xmas-slide-img');
+  const titleEl = document.getElementById('xmas-slide-title');
+  const subEl = document.getElementById('xmas-slide-sub');
+  const linkEl = document.getElementById('xmas-slide-link');
+
+  if (imgEl) imgEl.src = slide.images[0];
+  if (titleEl) titleEl.textContent = `${slide.name} — ${slide.sizeLabel} (${formatVND(slide.price)})`;
+  if (subEl) subEl.textContent = slide.itemsIncluded.join(', ');
+  if (linkEl) linkEl.href = `./product.html?id=${encodeURIComponent(slide.id)}`;
+}
+
+document.getElementById('xmas-prev-btn')?.addEventListener('click', () => {
+  xmasIdx = (xmasIdx - 1 + xmasSlides.length) % xmasSlides.length;
+  renderXmasSlide();
+});
+document.getElementById('xmas-next-btn')?.addEventListener('click', () => {
+  xmasIdx = (xmasIdx + 1) % xmasSlides.length;
+  renderXmasSlide();
+});
+
+let xmasPaused = false;
+const xmasFrame = document.getElementById('christmas-slider-frame');
+xmasFrame?.addEventListener('mouseenter', () => { xmasPaused = true; });
+xmasFrame?.addEventListener('mouseleave', () => { xmasPaused = false; });
+
+setInterval(() => {
+  if (xmasPaused || !xmasSlides.length) return;
+  xmasIdx = (xmasIdx + 1) % xmasSlides.length;
+  renderXmasSlide();
+}, 3800);
+renderXmasSlide();
+
+// 3. Render 4 "Shop By Occasion" Cards -> Each routes directly to Shop filtered by occasion
+const occGrid = document.getElementById('home-occasion-grid');
+if (occGrid) {
+  occGrid.innerHTML = OCCASIONS.map(
+    (occ) => `
+      <a href="./shop.html?occasion=${encodeURIComponent(occ.id)}" class="occasion-card">
+        <img src="${escapeHtml(occ.image)}" alt="${escapeHtml(occ.name)} Gift Boxes" loading="lazy" />
+        <div class="occasion-card-body">
+          <h3>${escapeHtml(occ.cardTitle)}</h3>
+          <span class="btn btn-secondary btn-sm">Shop now</span>
         </div>
-        <p class="feedback-quote">“${escapeHtml(fb.content)}”</p>
-        <div class="feedback-author">
-          <div class="feedback-avatar">${escapeHtml(fb.name.slice(0, 1))}</div>
-          <div>
-            <strong style="display:block; font-size:var(--text-sm);">${escapeHtml(fb.name)}</strong>
-            <span style="font-size:var(--text-xs); color:var(--text-secondary);">${escapeHtml(fb.role)}</span>
-          </div>
-        </div>
-      </article>
+      </a>
     `
   ).join('');
 }
-
-// 5. Render Partners Strip & Contact Form
-const partnersStrip = document.getElementById('home-partners-strip');
-if (partnersStrip) {
-  partnersStrip.innerHTML = PARTNERS.map(
-    (pt) => `
-      <div class="partner-tile">
-        ${escapeHtml(pt.name)}
-        <span>${escapeHtml(pt.sub)}</span>
-      </div>
-    `
-  ).join('');
-}
-
-document.getElementById('home-contact-form')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const sender = document.getElementById('contact-name').value.trim();
-  e.target.reset();
-  showToast(`Cảm ơn ${sender}! Chuyên viên tư vấn CHERIÉ BOX sẽ liên hệ báo giá trong 30 phút.`);
-});

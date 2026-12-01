@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Ready-Made Gift Boxes | CheriéBox</title>
+  <meta name="description" content="Browse CheriéBox ready-made gift boxes by Holiday, Birthday, Graduation, and Events. Filter by price and Petite/Grand box size simultaneously." />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main class="section" style="padding-top:2rem;">
+    <div class="container shop-layout">
+      <!-- Left Sidebar: Browse by + Collapsible Filter by (Price & Box) -->
+      <aside class="shop-sidebar" aria-label="Product Filters">
+        <h2 class="sidebar-heading">Browse by</h2>
+        <ul class="browse-occasion-list" id="shop-browse-list">
+          <li><button type="button" class="browse-occasion-btn active" data-occ-btn="all">All Gift Boxes</button></li>
+          <li><button type="button" class="browse-occasion-btn" data-occ-btn="holidays">Holidays</button></li>
+          <li><button type="button" class="browse-occasion-btn" data-occ-btn="birthday">Birthday</button></li>
+          <li><button type="button" class="browse-occasion-btn" data-occ-btn="graduation">Graduation</button></li>
+          <li><button type="button" class="browse-occasion-btn" data-occ-btn="events">Events</button></li>
+        </ul>
+
+        <h2 class="sidebar-heading" style="margin-top:1.35rem;">Filter by</h2>
+
+        <!-- Collapsible Price Dropdown (Collapsed initially so user clicks chevron to reveal options per specific.docx) -->
+        <div class="collapsible-filter-group collapsed" id="filter-group-price">
+          <button type="button" class="filter-accordion-btn" id="toggle-price-filter-btn" aria-expanded="false">
+            <span>Price</span>
+            <span class="filter-chevron">⌃</span>
+          </button>
+          <div class="filter-options-body">
+            <label class="checkbox-row"><input type="checkbox" name="price_bucket" value="under300" /> Under 300,000đ</label>
+            <label class="checkbox-row"><input type="checkbox" name="price_bucket" value="300to500" /> 300,000đ – 500,000đ</label>
+            <label class="checkbox-row"><input type="checkbox" name="price_bucket" value="500to900" /> 500,000đ – 900,000đ</label>
+            <label class="checkbox-row"><input type="checkbox" name="price_bucket" value="above900" /> Above 900,000đ</label>
+          </div>
+        </div>
+
+        <!-- Collapsible Box Size Dropdown -->
+        <div class="collapsible-filter-group collapsed" id="filter-group-box">
+          <button type="button" class="filter-accordion-btn" id="toggle-box-filter-btn" aria-expanded="false">
+            <span>Box</span>
+            <span class="filter-chevron">⌃</span>
+          </button>
+          <div class="filter-options-body">
+            <label class="checkbox-row"><input type="checkbox" name="box_size" value="petite" /> Petite (1–4 items)</label>
+            <label class="checkbox-row"><input type="checkbox" name="box_size" value="grand" /> Grand (5–8 items)</label>
+          </div>
+        </div>
+
+        <button type="button" class="text-link-btn" id="clear-all-filters-btn" style="margin-top:1rem; display:none;">
+          ✕ Reset all filters
+        </button>
+      </aside>
+
+      <!-- Right Main Catalog Area -->
+      <section aria-labelledby="shop-main-heading">
+        <div style="margin-bottom:1rem;">
+          <h1 class="section-title" id="shop-main-heading" style="font-size:2rem;">All Ready-Made Gift Boxes</h1>
+          <p id="shop-result-summary" style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:0.2rem;"></p>
+        </div>
+
+        <div class="shop-top-controls">
+          <div class="subtag-pills-row" id="holiday-subtags-bar"></div>
+
+          <div class="sort-select-wrap">
+            <label for="shop-sort-select">SORT BY:</label>
+            <select id="shop-sort-select" class="form-control" style="width:auto; padding:0.42rem 0.75rem; font-size:var(--text-xs); font-weight:600;">
+              <option value="recommend">Recommend</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price (Low to High)</option>
+              <option value="price-desc">Price (High to Low)</option>
+              <option value="name-asc">Name (A to Z)</option>
+              <option value="name-desc">Name (Z to A)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="shop-products-grid" id="shop-products-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module" src="./js/pages/shop.js"></script>
+</body>
+</html>

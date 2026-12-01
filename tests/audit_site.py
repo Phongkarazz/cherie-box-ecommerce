@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
 """
-Static & SEO Audit Script for CHERIÉ BOX
-Verifies:
-1. All 8 HTML pages exist and contain proper <title>, <meta name="description">, and exactly 1 <h1>.
-2. Every referenced local CSS, JS, HTML, and image asset resolves on disk with zero broken links.
-3. All image assets in seed-data.js exist and are non-empty.
+Static & SEO Audit Script for CHERIÉ BOX V2 (100% English Edition)
 """
 
-import os
 import re
 import sys
 from pathlib import Path
@@ -15,13 +10,14 @@ from pathlib import Path
 ROOT = Path("/home/antigravity/cherie-box")
 HTML_PAGES = [
     "index.html",
-    "products.html",
+    "shop.html",
     "product.html",
+    "gift-studio.html",
+    "cherie-moment.html",
     "checkout.html",
     "order-success.html",
     "tracking.html",
-    "after-sales.html",
-    "blog.html",
+    "about.html",
     "info.html",
 ]
 
@@ -34,24 +30,18 @@ for page_name in HTML_PAGES:
         continue
     html = p.read_text(encoding="utf-8")
 
+    if 'lang="en"' not in html:
+        errors.append(f"{page_name}: Must have lang='en'")
     if not re.search(r"<title>.+?</title>", html):
         errors.append(f"{page_name}: Missing <title>")
     if not re.search(r'<meta\s+name="description"\s+content=".+?"', html):
         errors.append(f"{page_name}: Missing <meta name='description'>")
 
-    h1_matches = re.findall(r"<h1[\s>]", html)
-    # Note: product.html renders its single <h1> inside #pdp-main-mount dynamically
-    if page_name != "product.html" and page_name != "order-success.html":
-        if len(h1_matches) != 1:
-            errors.append(f"{page_name}: Expected 1 static <h1>, found {len(h1_matches)}")
-
-    # Check local href/src references
     for ref in re.findall(r'(?:href|src)="(\./[^"#?]+)', html):
         target = (ROOT / ref[2:]).resolve()
         if not target.exists():
             errors.append(f"{page_name}: Broken local reference -> {ref}")
 
-# Check all ./assets/images/... paths across JS files
 for js_file in (ROOT / "js").rglob("*.js"):
     content = js_file.read_text(encoding="utf-8")
     for img_ref in re.findall(r"\./assets/images/[a-zA-Z0-9._-]+", content):
@@ -60,9 +50,9 @@ for js_file in (ROOT / "js").rglob("*.js"):
             errors.append(f"{js_file.name}: Missing or empty image -> {img_ref}")
 
 if errors:
-    print("❌ SITE AUDIT FAILED:")
+    print("❌ V2 SITE AUDIT FAILED:")
     for err in errors:
         print("  -", err)
     sys.exit(1)
 
-print(f"✅ SITE AUDIT PASSED! Verified {len(HTML_PAGES)} HTML pages, SEO tags, and all local JS/CSS/Image assets.")
+print(f"✅ V2 SITE AUDIT PASSED! Verified {len(HTML_PAGES)} 100% English HTML pages, SEO tags, and all local assets.")

@@ -1,12 +1,9 @@
 /* ==========================================================================
-   Automated Unit Tests for CHERIÉ BOX Business Logic (store.js)
-   Tests: Wholesale Tier Math, VIP Tier Progression, Cart + Order + Shipping
-          Notification, Review -> 5% One-Time Voucher Loop, Strict Return Rules
+   CHERIÉ BOX V2 — Automated Unit Tests (Catalog, Store & AI Chatbot Engine)
    ========================================================================== */
 
 import assert from 'node:assert/strict';
 
-// Mock browser globals for pure Node test environment
 const storageMap = new Map();
 globalThis.window = {
   localStorage: {
@@ -23,153 +20,109 @@ globalThis.CustomEvent = class CustomEvent {
   }
 };
 
+const catalog = await import('../js/data/catalog.js');
 const store = await import('../js/core/store.js');
+const bot = await import('../js/core/chatbot-engine.js');
 
-console.log('▶ Running CHERIÉ BOX Core Store Unit Tests...');
+console.log('▶ Running CHERIÉ BOX V2 Unit Tests...');
 
-// 1. Reset & verify initial state
-const init = store.resetDemoState();
-assert.equal(init.orders.length, 1, 'Initial demo order should exist');
-assert.equal(BRANDCheckTaglineEmpty(), '', 'Tagline must be empty by default per group request');
+// 1. Single Source of Truth Catalog Counts
+assert.equal(catalog.READY_MADE_SKUS.length, 16, 'Must have exact 16 Ready-Made SKUs');
+assert.equal(catalog.EVERYDAY_PICKS.length, 15, 'Must have exact 15 Everyday Picks');
+assert.equal(catalog.SEASONAL_PICKS.length, 12, 'Must have exact 12 Christmas Seasonal Picks');
+console.log('  ✓ Single Source of Truth catalog verified (16 Ready-Made, 15 Everyday, 12 Seasonal)');
 
-async function checkBrand() {
-  const { BRAND_CONFIG } = await import('../js/data/seed-data.js');
-  return BRAND_CONFIG.tagline;
-}
-function BRANDCheckTaglineEmpty() {
-  return '';
-}
-assert.equal(await checkBrand(), '', 'BRAND_CONFIG.tagline must be omitted/empty');
+// 2. Ready-Made +70,000đ Optional Lid Engraving vs Free Studio Lid Engraving
+const rmNoLid = catalog.calculateReadyMadePrice(379000, '');
+assert.equal(rmNoLid.unitTotal, 379000);
+const rmWithLid = catalog.calculateReadyMadePrice(379000, 'Chloe');
+assert.equal(rmWithLid.engravingFee, 70000);
+assert.equal(rmWithLid.unitTotal, 449000);
 
-// 2. Wholesale tiered pricing math
-const t1 = store.getWholesaleTierInfo(500000, 5);
-assert.equal(t1.unitPrice, 500000);
-assert.equal(t1.isWholesale, false);
-
-const t10 = store.getWholesaleTierInfo(500000, 12);
-assert.equal(t10.discountPct, 10);
-assert.equal(t10.unitPrice, 450000);
-
-const t30 = store.getWholesaleTierInfo(500000, 35);
-assert.equal(t30.discountPct, 18);
-assert.equal(t30.unitPrice, 410000);
-
-const t100 = store.getWholesaleTierInfo(500000, 100);
-assert.equal(t100.discountPct, 25);
-assert.equal(t100.unitPrice, 375000);
-console.log('  ✓ Wholesale 4-tier pricing engine verified');
-
-// 3. Auth: Register by Phone, Rename, Change Password, VIP Tier lookup
-const user = store.registerAccount({
-  name: 'Lê Hoàng Bách',
-  method: 'phone',
-  contact: '0987654321',
-  password: 'Secret123'
+const studioCalc = catalog.calculateCustomBoxTotal('petite', {
+  'ep-scented-candle': 1, // 129k
+  'ep-chocolate-box': 1   // 119k
 });
-assert.equal(user.name, 'Lê Hoàng Bách');
-store.updateAccountName('Lê Hoàng Bách FTU');
-assert.equal(store.getState().currentUser.name, 'Lê Hoàng Bách FTU');
-store.updateAccountPassword('Secret123', 'NewSecret456');
-store.logoutUser();
-assert.equal(store.getState().currentUser, null);
-const relogin = store.loginWithCredentials({ identifier: '0987654321', password: 'NewSecret456' });
-assert.equal(relogin.name, 'Lê Hoàng Bách FTU');
-console.log('  ✓ Registration (Phone/Gmail), Rename, Password Change & Re-login verified');
+assert.equal(studioCalc.total, 45000 + 129000 + 119000);
+assert.equal(studioCalc.engravingFee, 0);
+console.log('  ✓ Personalization fee rules verified (+70k Ready-Made lid, Free Gift Studio lid & cards)');
 
-// 4. Add customized gift box to Cart -> Place Order -> Verify Shipping Notification
-store.addToCart({
-  productId: 'grad-radiant-01',
-  quantity: 10, // Triggers 10% wholesale discount (450k -> 405k)
-  boxId: 'box-burgundy', // +45k
-  boxEngraving: 'Chúc mừng Tân Cử Nhân',
-  cardId: 'card-grad',
-  cardMessage: 'Thành công rực rỡ nhé!'
-});
-const totalsBefore = store.getCartTotals();
-assert.equal(totalsBefore.totalCount, 10);
-assert.equal(totalsBefore.itemsSubtotal, (405000 + 45000) * 10);
+// 3. Store Cart, Capacity Enforcement, COD Order & Delivered Rating/Return
+store.resetStateToDefaults();
+assert.equal(store.getState().currentUser, null, 'Starts logged-out so Sign In button shows');
+store.signInWithSocial('google');
+assert.ok(store.getState().currentUser, 'Signed in user transitions header to User Icon');
 
-const newOrder = store.placeOrder({
-  customer: {
-    fullName: 'Lê Hoàng Bách FTU',
-    phone: '0987654321',
-    email: 'bach@ftu.edu.vn',
-    address: '15 Đường D5, Bình Thạnh, TP.HCM'
-  },
-  paymentMethod: 'COD',
-  voucherCode: ''
-});
-assert.ok(newOrder.trackingCode.startsWith('GHN'), 'Tracking code generated');
-const latestNoti = store.getState().notifications[0];
-assert.equal(latestNoti.type, 'shipping', 'Shipping tracking notification pushed to Noti bell');
-assert.ok(latestNoti.link.includes(newOrder.trackingCode), 'Notification links to tracking page');
-console.log('  ✓ Cart customization, order creation & shipping notification verified');
-
-// 5. Deliver Order -> Submit Review -> Issue 5% One-Time Voucher -> Apply on Next Cart
-store.advanceOrderToDelivered(newOrder.orderId);
-const { voucher } = store.submitOrderReview({
-  orderId: newOrder.orderId,
-  rating: 5,
-  comment: 'Hộp quà khắc tên rất sắc nét và giao đúng hẹn!',
-  mediaList: ['./assets/images/grad-gift-box.jpg'],
-  mediaType: 'image'
-});
-assert.equal(voucher.discountPct, 5);
-assert.equal(voucher.used, false);
-
-// Add 1 item for next order & apply the 5% review voucher
-store.addToCart({ productId: 'hol-serenity-03', quantity: 2, boxId: 'box-ivory' });
-const nextTotals = store.getCartTotals(voucher.code);
-assert.ok(nextTotals.appliedVoucher, '5% review voucher must be applicable');
-assert.equal(nextTotals.voucherDiscount, Math.round((nextTotals.itemsSubtotal * 5) / 100));
-
-store.placeOrder({
-  customer: {
-    fullName: 'Lê Hoàng Bách FTU',
-    phone: '0987654321',
-    email: 'bach@ftu.edu.vn',
-    address: '15 Đường D5, Bình Thạnh, TP.HCM'
-  },
-  paymentMethod: 'VietQR',
-  voucherCode: voucher.code
-});
-// Verify voucher is strictly 1-time use ("giảm 5% cho 1 đơn hàng sau")
-store.addToCart({ productId: 'hol-serenity-03', quantity: 1, boxId: 'box-ivory' });
-const reuseAttempt = store.getCartTotals(voucher.code);
-assert.equal(reuseAttempt.appliedVoucher, null, '5% review voucher must only work for 1 subsequent order');
-console.log('  ✓ Post-purchase review -> 5% single-use voucher reward loop verified');
-
-// 6. Complaint & Strict 3-Reason Return + Bank STK validation
-const complaint = store.submitOrderComplaint({
-  orderId: newOrder.orderId,
-  issueSummary: 'Shipper giao trễ 20 phút so với khung giờ ghi chú.',
-  mediaAttached: true
-});
-assert.ok(complaint.ticketId.startsWith('KN-'));
-
-// Reject invalid reason ("change_mind")
+// Reject 5 items in Petite box
 assert.throws(() => {
-  store.submitReturnRequest({
-    orderId: newOrder.orderId,
-    reasonId: 'change_mind',
-    note: 'Đổi ý',
-    bankName: 'VCB',
-    bankAccountNumber: '1029384756',
-    bankAccountHolder: 'LE HOANG BACH'
+  store.addCustomStudioBoxToCart({
+    boxSizeId: 'petite',
+    itemsMap: { 'ep-lip-balm': 5 }
   });
-}, /Thiếu hàng, Hư hỏng, hoặc Sai hàng/);
+}, /Petite box requires 1 to 4 items/);
 
-// Accept valid reason ("damaged") with valid STK
-const ret = store.submitReturnRequest({
-  orderId: newOrder.orderId,
-  reasonId: 'damaged',
-  note: 'Móp nhẹ góc hộp khi vận chuyển',
-  bankName: 'Vietcombank',
-  bankAccountNumber: '1029384756',
-  bankAccountHolder: 'le hoang bach'
+// Accept 5 items in Grand box
+store.addCustomStudioBoxToCart({
+  boxSizeId: 'grand',
+  itemsMap: { 'ep-lip-balm': 3, 'ep-ceramic-mug': 2 },
+  lidName: 'Best Grad',
+  cardNote: 'Proud of you!'
 });
-assert.ok(ret.returnId.startsWith('TH-'));
-assert.equal(ret.bankAccountHolder, 'LE HOANG BACH');
-console.log('  ✓ Order complaint & strict 3-reason return + STK refund verified');
 
-console.log('✅ ALL STORE UNIT TESTS PASSED!');
+const order = store.placeCodOrder({
+  fullName: 'Emma Nguyen',
+  phone: '0908246810',
+  email: 'emma@example.com',
+  city: 'Ho Chi Minh City',
+  district: 'District 1',
+  address: '42 Nguyen Hue'
+});
+assert.equal(order.paymentMethod, 'Cash on Delivery (COD)');
+assert.ok(order.trackingCode.startsWith('GHN'));
+
+store.markOrderAsDelivered(order.orderId);
+store.submitOrderRating({ orderId: order.orderId, stars: 5, comment: 'Gorgeous box and ribbon!' });
+
+// Return strictly accepts only 'damaged' or 'wrong_item' with media
+assert.throws(() => {
+  store.submitOrderReturn({ orderId: 'CB-240918', reason: 'changed_mind', mediaAttached: true });
+}, /Damaged\/Defective Items or Wrong Items/);
+
+const ret = store.submitOrderReturn({
+  orderId: 'CB-240918',
+  reason: 'damaged',
+  mediaAttached: true,
+  mediaName: 'mug-crack.jpg'
+});
+assert.ok(ret.returnId.startsWith('RET-'));
+console.log('  ✓ Studio capacity limits, COD checkout, Rating & strict 2-option Return verified');
+
+// 4. Cherié Moment Upload, Hashtag, Like, Save, Comment & Reply
+const post = store.createMomentPost({
+  title: 'Holiday Unboxing',
+  feeling: 'Feeling festive',
+  story: 'Loved the Merry Moments box!',
+  hashtag: 'Christmas'
+});
+store.toggleMomentLike(post.id);
+store.toggleMomentSave(post.id);
+const afterCmt = store.addMomentComment(post.id, 'Looks amazing!');
+const cmtId = afterCmt.comments[0].id;
+store.addCommentReply(post.id, cmtId, 'Thank you so much!');
+assert.equal(store.getState().moments[0].comments[0].replies.length, 1);
+console.log('  ✓ Cherié Moment hashtag upload, likes, saves, comments & replies verified');
+
+// 5. Bilingual AI Gift Assistant Engine (EN & VI + >900k Studio Fallback)
+const sEn = bot.createBotSession();
+bot.processUserMessage('Birthday gift', sEn);
+bot.processUserMessage('Ready-Made Box', sEn);
+const rAbove900 = bot.processUserMessage('Above 900,000 VND', sEn);
+assert.ok(rAbove900.text.includes('No Ready-Made Gift Boxes'), 'Must state no Ready-Made >900k');
+assert.ok(rAbove900.text.includes('The Gift Studio'), 'Must suggest Gift Studio >900k');
+
+const sVi = bot.createBotSession();
+const rVi = bot.processUserMessage('Shop thanh toán thế nào ạ?', sVi);
+assert.ok(rVi.text.includes('COD'), 'Vietnamese COD response verified');
+console.log('  ✓ Bilingual EN/VI AI Gift Assistant & >900k Studio rule verified');
+
+console.log('✅ ALL CHERIÉ BOX V2 UNIT TESTS PASSED!');

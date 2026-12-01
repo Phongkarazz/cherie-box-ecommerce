@@ -66,7 +66,9 @@ CORE BEHAVIOR:
 | **Petite** | A compact gift box for a small, thoughtful gift. | 1–4 items | **45,000 VND** |
 | **Grand** | A larger gift box for a more complete gifting experience. | 5–8 items | **65,000 VND** |
 
-- **Personalization Fees:** Currently **Complimentary (`0 VND`)** for both Lid Name Engraving and Personalized Greeting Card messages.
+- **Personalization Fees:**
+  - **Ready-Made Gift Boxes:** Optional Lid Name Engraving is **`70,000 VND`** (`+70,000đ` added only if the customer enters a name on the lid); Personalized Greeting Card note is **Free (`0 VND`)**.
+  - **Customizable Gift Boxes (*The Gift Studio*):** Both Lid Name Engraving and Personalized Greeting Card note are **Free (`0 VND`)**.
 
 ### 2.4 Ready-Made Gift Boxes (16 Verified SKUs)
 

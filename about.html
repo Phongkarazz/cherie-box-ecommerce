@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us &amp; Brand Values | CheriéBox</title>
+  <meta name="description" content="Learn about CheriéBox's mission and four core values: Personalization, Thoughtfulness, Convenience, and Creativity." />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- About Us Editorial Hero -->
+    <section class="home-hero">
+      <div class="container home-hero-grid">
+        <div>
+          <span class="eyebrow">Our Story • About Us</span>
+          <h1 class="section-title" style="font-size:var(--text-3xl); margin-bottom:0.85rem;">
+            Turning Personal Thoughts Into Moments Worth Cherishing
+          </h1>
+          <p style="font-size:var(--text-base); color:var(--text-secondary); margin-bottom:1.15rem;">
+            CHERIÉ BOX is an online gift-giving boutique specializing in curated ready-made and customizable gift boxes. We make gifting more personal, thoughtful, and effortless—tailored to your recipient’s interests, the occasion, and your budget.
+          </p>
+          <p style="font-family:var(--font-display); font-size:1.35rem; font-style:italic; color:var(--brand-primary);">
+            “Our mission is to make every gift more meaningful by turning personal thoughts into thoughtful gestures and moments worth cherishing.”
+          </p>
+        </div>
+        <div class="hero-img-card">
+          <img src="./assets/images/finished-box-closed.jpg" alt="Signature CheriéBox gift presentation" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Values Grid -->
+    <section class="section section-sand" id="brand-values" aria-labelledby="values-heading">
+      <div class="container">
+        <div style="text-align:center; max-width:620px; margin:0 auto 2.25rem;">
+          <span class="eyebrow">What Guides Every Box</span>
+          <h2 class="section-title" id="values-heading">Our Four Brand Values</h2>
+        </div>
+
+        <div class="occasion-cards-grid">
+          <article style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.5rem;">
+            <span class="eyebrow">01</span>
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:0.45rem;">Personalization</h3>
+            <p style="font-size:var(--text-sm); color:var(--text-secondary);">Every gift reflects the recipient’s unique personality, taste, and milestone—down to lid name engraving and handwritten card notes.</p>
+          </article>
+          <article style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.5rem;">
+            <span class="eyebrow">02</span>
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:0.45rem;">Thoughtfulness</h3>
+            <p style="font-size:var(--text-sm); color:var(--text-secondary);">Every detail—from our fixed warm ivory box and burgundy silk ribbon to protective packaging—makes each gesture feel deeply cared for.</p>
+          </article>
+          <article style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.5rem;">
+            <span class="eyebrow">03</span>
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:0.45rem;">Convenience</h3>
+            <p style="font-size:var(--text-sm); color:var(--text-secondary);">Select a ready-made curation or build a bespoke box in one seamless place with straightforward Cash on Delivery (COD) checkout.</p>
+          </article>
+          <article style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1.5rem;">
+            <span class="eyebrow">04</span>
+            <h3 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:0.45rem;">Creativity</h3>
+            <p style="font-size:var(--text-sm); color:var(--text-secondary);">Enjoy complete creative freedom in The Gift Studio by combining Everyday Picks and Seasonal Christmas treasures.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script type="module">
+    import { initLayout } from './js/components/layout.js';
+    initLayout('');
+  </script>
+</body>
+</html>

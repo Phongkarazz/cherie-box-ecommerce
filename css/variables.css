@@ -1,77 +1,66 @@
 /* ==========================================================================
-   CHERIÉ BOX — Bespoke Gifting E-Commerce Design Tokens
-   100% Handcrafted Vanilla CSS Design System
+   CHERIÉ BOX V2 — Boutique Editorial Design Tokens
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Warm Artisanal Boutique HSL Palette */
+  /* Warm Boutique Surfaces */
   --bg-canvas: hsl(36, 33%, 97%);          /* #FAF7F2 - Warm Ivory Paper */
-  --bg-surface: hsl(0, 0%, 100%);          /* #FFFFFF - Crisp Card Surface */
-  --bg-sand: hsl(34, 28%, 93%);            /* #F3EDE4 - Soft Kraft Linen */
-  --bg-sand-deep: hsl(33, 24%, 88%);       /* #EAE1D3 - Tactile Container */
-  --bg-espresso: hsl(20, 24%, 14%);        /* #2C1E1A - Deep Footer / Topbar */
+  --bg-surface: hsl(0, 0%, 100%);          /* #FFFFFF - Clean Card Surface */
+  --bg-sand: hsl(34, 28%, 93%);            /* #F3EDE4 - Soft Linen Accent */
+  --bg-sand-deep: hsl(33, 24%, 88%);       /* #EAE1D3 - Tactile Interior */
+  --bg-espresso: hsl(20, 24%, 14%);        /* #2C1E1A - Deep Footer Ink */
 
-  /* Brand Accents */
-  --brand-primary: hsl(352, 46%, 32%);     /* #772C36 - Burgundy Silk Ribbon */
+  /* Signature Fixed Box & Ribbon Colors */
+  --brand-primary: hsl(352, 46%, 32%);     /* #772C36 - Signature Burgundy Ribbon */
   --brand-primary-hover: hsl(352, 48%, 25%);/* #5E2129 */
   --brand-primary-soft: hsl(352, 42%, 95%);/* #F9ECEE */
+
+  --brand-gold: hsl(38, 52%, 48%);         /* #BA883B - Gold Foil Stamping */
+  --brand-gold-light: hsl(40, 65%, 78%);   /* #EAD3A3 */
+  --brand-gold-soft: hsl(40, 55%, 94%);    /* #FAF3E6 */
 
   --brand-sage: hsl(145, 22%, 34%);        /* #436A52 - Botanical Sage */
   --brand-sage-soft: hsl(145, 28%, 93%);   /* #E7F2EB */
 
-  --brand-gold: hsl(38, 52%, 48%);         /* #BA883B - Gold Foil Stamping */
-  --brand-gold-light: hsl(40, 65%, 78%);   /* #EAD3A3 - Foil Shimmer */
-  --brand-gold-soft: hsl(40, 55%, 94%);    /* #FAF3E6 */
-
-  /* Semantic Status */
-  --status-success: hsl(145, 38%, 32%);
-  --status-warning: hsl(35, 82%, 42%);
-  --status-danger: hsl(356, 62%, 45%);
-  --status-danger-soft: hsl(356, 68%, 95%);
-  --status-info: hsl(208, 46%, 38%);
-
-  /* Typography Colors */
+  /* Typography Ink */
   --text-primary: hsl(22, 22%, 15%);       /* #2F231E */
-  --text-secondary: hsl(22, 12%, 38%);     /* #6D5D56 */
-  --text-muted: hsl(22, 8%, 54%);          /* #938680 */
-  --text-on-dark: hsl(36, 33%, 96%);
+  --text-secondary: hsl(22, 12%, 40%);     /* #72615A */
+  --text-muted: hsl(22, 8%, 55%);          /* #958882 */
 
-  /* Borders & Tactile Dividers */
+  /* Borders & Soft Elevations */
   --border-subtle: hsl(32, 20%, 87%);
   --border-strong: hsl(30, 18%, 76%);
 
-  /* Elevation & Soft Shadows */
-  --shadow-xs: 0 1px 2px rgba(44, 30, 26, 0.05);
-  --shadow-sm: 0 4px 12px rgba(44, 30, 26, 0.06), 0 1px 3px rgba(44, 30, 26, 0.04);
-  --shadow-md: 0 10px 28px rgba(44, 30, 26, 0.08), 0 2px 6px rgba(44, 30, 26, 0.04);
-  --shadow-lg: 0 20px 48px rgba(44, 30, 26, 0.13), 0 4px 12px rgba(44, 30, 26, 0.06);
+  --shadow-xs: 0 1px 2px rgba(44, 30, 26, 0.04);
+  --shadow-sm: 0 4px 14px rgba(44, 30, 26, 0.06);
+  --shadow-md: 0 12px 30px rgba(44, 30, 26, 0.09);
+  --shadow-lg: 0 22px 52px rgba(44, 30, 26, 0.14);
 
-  /* Typography Families */
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-script: 'Dancing Script', 'Comic Sans MS', cursive;
-  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Font Families */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Dancing Script', cursive;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Fluid Type Scale */
-  --text-xs: 0.75rem;      /* 12px */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 0.96875rem; /* 15.5px */
-  --text-md: 1.0625rem;    /* 17px */
-  --text-lg: 1.25rem;      /* 20px */
-  --text-xl: clamp(1.4rem, 2vw, 1.75rem);
-  --text-2xl: clamp(1.8rem, 3vw, 2.4rem);
-  --text-3xl: clamp(2.2rem, 4vw, 3.2rem);
+  --text-xs: 0.78rem;
+  --text-sm: 0.88rem;
+  --text-base: 0.96rem;
+  --text-md: 1.06rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.45rem, 2.2vw, 1.85rem);
+  --text-2xl: clamp(1.9rem, 3vw, 2.55rem);
+  --text-3xl: clamp(2.4rem, 4.2vw, 3.45rem);
 
-  /* Radii */
+  /* Radii & Motion */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-pill: 999px;
 
-  /* Layout & Transitions */
-  --container-max: 1260px;
+  --container-max: 1240px;
   --container-pad: clamp(1rem, 3vw, 2.25rem);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-fast: 160ms var(--ease-out);

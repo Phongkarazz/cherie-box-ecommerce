@@ -1,30 +1,32 @@
 /* ==========================================================================
-   CHERIÉ BOX — Shared Header, Toolbar, Auth/Account Modals, Cart, Noti & Demo
-   Implements Wireframe Sections I, II, VI & Presenter Demo Toolbar
+   CHERIÉ BOX V2 — Shared Global Shell (Header, 4-Tab Nav, Auth, Noti Bell
+   with Inline Rating & 2-Option Return Modals, Cart Drawer, Footer & Chatbot)
    ========================================================================== */
 
-import { BRAND_CONFIG, CATEGORIES } from '../data/seed-data.js';
+import {
+  BRAND_INFO,
+  READY_MADE_SKUS,
+  ALL_STUDIO_ITEMS,
+  formatVND
+} from '../data/catalog.js';
 import {
   getState,
-  getAllProducts,
-  formatVND,
-  getVipTierBySpent,
-  loginWithCredentials,
-  loginWithSocialProvider,
-  registerAccount,
-  logoutUser,
-  updateAccountName,
-  updateAccountPassword,
-  updateAccountProfileAndSettings,
-  updateCartItemQty,
+  escapeHtml,
+  signInWithEmail,
+  signUpWithEmail,
+  signInWithSocial,
+  signOutUser,
+  updateCartQty,
   removeCartItem,
-  getCartTotals,
+  getCartSummary,
   markNotificationRead,
   markAllNotificationsRead,
-  advanceOrderToDelivered,
-  resetDemoState
+  markOrderAsDelivered,
+  submitOrderRating,
+  submitOrderReturn,
+  RETURN_REASONS
 } from '../core/store.js';
-import { escapeHtml } from './product-card.js';
+import { mountChatbotWidget } from './chatbot-widget.js';
 
 export function showToast(message) {
   let stack = document.getElementById('toast-container');
@@ -34,708 +36,381 @@ export function showToast(message) {
     stack.className = 'toast-container';
     document.body.appendChild(stack);
   }
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = message;
-  stack.appendChild(toast);
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = message;
+  stack.appendChild(el);
   setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transition = 'opacity 220ms ease';
-    setTimeout(() => toast.remove(), 240);
-  }, 3400);
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 220ms ease';
+    setTimeout(() => el.remove(), 240);
+  }, 3000);
 }
 
-function getAvatarInitials(name = 'KH') {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-export function initSharedLayout(activeNav = 'home') {
+export function initLayout(activeTab = 'home') {
   const headerMount = document.getElementById('site-header-mount');
   const footerMount = document.getElementById('site-footer-mount');
 
-  if (headerMount) {
-    headerMount.innerHTML = buildHeaderShell(activeNav);
-  }
-  if (footerMount) {
-    footerMount.innerHTML = buildFooterShell();
-  }
+  if (headerMount) headerMount.innerHTML = renderHeaderMarkup(activeTab);
+  if (footerMount) footerMount.innerHTML = renderFooterMarkup();
 
-  injectOverlays();
-  syncDynamicHeaderAndCart();
-  bindHeaderEvents();
+  injectGlobalModalsAndDrawers();
+  syncHeaderAndCartState();
+  bindGlobalEvents();
+  mountChatbotWidget();
 
-  window.addEventListener('cherie:statechange', () => {
-    syncDynamicHeaderAndCart();
-  });
+  window.addEventListener('cherie:statechange', syncHeaderAndCartState);
 }
 
-function buildHeaderShell(activeNav) {
-  const taglineMarkup = BRAND_CONFIG.tagline
-    ? `<span class="brand-tagline">${escapeHtml(BRAND_CONFIG.tagline)}</span>`
-    : '';
-
+function renderHeaderMarkup(activeTab) {
+  const promo = escapeHtml(BRAND_INFO.promoBanner);
   return `
-    <!-- I.1 Top Bar: Fanpage nằm chính giữa phía trên -->
-    <div class="top-fanpage-bar">
-      <div class="top-fanpage-inner">
-        <span class="top-fanpage-note">Quà tặng thủ công & giải pháp quà sự kiện theo yêu cầu</span>
-        <span class="top-fanpage-divider">|</span>
-        <a href="${escapeHtml(BRAND_CONFIG.fanpageUrl)}" target="_blank" rel="noopener noreferrer" class="fanpage-center-link" id="top-fanpage-link">
-          <span>📘</span>
-          <span>${escapeHtml(BRAND_CONFIG.fanpageLabel)}</span>
-        </a>
-        <span class="top-fanpage-divider">|</span>
-        <span class="top-fanpage-note">Hotline B2C/B2B: <strong>${escapeHtml(BRAND_CONFIG.hotline)}</strong></span>
+    <!-- Top Christmas Sale Marquee Bar (Present across all 8 wireframes) -->
+    <a href="./shop.html?occasion=holidays&sub=christmas" class="top-promo-bar" id="top-promo-bar">
+      <div class="top-promo-track">
+        <span>✦ ${promo}</span>
+        <span>•</span>
+        <span>✦ ${promo}</span>
+        <span>•</span>
+        <span>✦ ${promo}</span>
       </div>
-    </div>
+    </a>
 
-    <!-- I.2 Main Sticky Header -->
+    <!-- Main Sticky Header -->
     <header class="site-header">
-      <div class="container header-upper">
-        <!-- Logo - Tên Brand (Tagline đã bỏ theo yêu cầu nhóm, có sẵn slot khi cần thêm) -->
+      <div class="container header-main-row">
         <a href="./index.html" class="brand-logo" id="header-brand-logo">
-          <span class="brand-seal" aria-hidden="true">C</span>
-          <span class="brand-wordmark-wrap">
-            <span class="brand-name">${escapeHtml(BRAND_CONFIG.name)}</span>
-            ${taglineMarkup}
-          </span>
+          <span class="brand-wordmark">${escapeHtml(BRAND_INFO.name)}</span>
         </a>
 
-        <!-- Góc phải phía trên: Search Engine + Noti + Giỏ hàng + Sign In / Tài khoản & Hạng thành viên -->
-        <div class="header-right-actions">
-          <div class="search-box-wrap">
-            <form class="search-form" id="global-search-form" action="./products.html" method="get" role="search">
-              <label for="global-search-input" class="sr-only">Tìm kiếm hộp quà</label>
-              <input
-                type="search"
-                id="global-search-input"
-                name="q"
-                class="search-input"
-                placeholder="Tìm quà tốt nghiệp, sự kiện, nến thơm..."
-                autocomplete="off"
-              />
-              <button type="submit" class="search-submit-btn" id="global-search-submit" aria-label="Tìm kiếm">
-                🔍
-              </button>
-            </form>
-            <div class="search-suggestions" id="global-search-suggestions"></div>
-          </div>
-
-          <!-- Chuông Noti -->
-          <div class="noti-wrap">
-            <button type="button" class="icon-action-btn" id="header-noti-btn" aria-label="Thông báo đơn hàng & vận đơn">
-              <span>🔔</span>
-              <span class="counter-badge hidden" id="header-noti-badge">0</span>
+        <!-- Centered Search Bar -->
+        <div class="header-search-wrap">
+          <form class="header-search-form" id="global-search-form" action="./shop.html" method="get" role="search">
+            <label for="global-search-input" class="sr-only">Search gifts</label>
+            <input
+              type="search"
+              id="global-search-input"
+              name="q"
+              class="header-search-input"
+              placeholder="Search gift boxes, candles, mugs, occasions..."
+              autocomplete="off"
+            />
+            <button type="submit" class="header-search-btn" aria-label="Search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
-            <div class="dropdown-panel noti-panel" id="header-noti-panel">
-              <div class="noti-panel-header">
-                <h3>Thông báo của bạn</h3>
-                <button type="button" class="btn-ghost btn-sm" id="mark-all-noti-read-btn">Đọc tất cả</button>
+          </form>
+          <div class="search-dropdown" id="global-search-dropdown"></div>
+        </div>
+
+        <!-- Right Icons: Notification Bell + Sign In / User Silhouette + Cart -->
+        <div class="header-actions">
+          <div class="header-popover-anchor">
+            <button type="button" class="header-icon-btn" id="header-noti-btn" aria-label="Notifications">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="header-badge hidden" id="header-noti-badge">0</span>
+            </button>
+
+            <div class="noti-drawer-popover" id="header-noti-popover">
+              <div class="noti-popover-head">
+                <strong>Notifications</strong>
+                <div style="display:flex; gap:0.4rem;">
+                  <button type="button" class="text-link-btn" id="simulate-delivered-btn" title="Simulate delivery of latest order">+ Simulate Delivered</button>
+                  <button type="button" class="text-link-btn" id="mark-all-read-btn">Mark all read</button>
+                </div>
               </div>
-              <div class="noti-list" id="header-noti-list"></div>
+              <div class="noti-popover-list" id="header-noti-list"></div>
             </div>
           </div>
 
-          <!-- Giỏ hàng (kế bên tài khoản khách hàng) -->
-          <button type="button" class="icon-action-btn" id="header-cart-btn" aria-label="Mở giỏ hàng">
-            <span>🛍️</span>
-            <span class="counter-badge hidden" id="header-cart-badge">0</span>
-          </button>
+          <!-- Auth Slot: 'Sign In' button initially -> User Silhouette Icon after Sign In -->
+          <div class="header-popover-anchor" id="header-auth-slot"></div>
 
-          <!-- Vùng Tài khoản / Đăng nhập cập nhật động theo trạng thái đăng nhập -->
-          <div id="header-auth-slot"></div>
+          <!-- Shopping Cart Button (Fly-to-Cart Target) -->
+          <button type="button" class="header-icon-btn" id="header-cart-btn" aria-label="Shopping Cart">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span class="header-badge hidden" id="header-cart-badge">0</span>
+          </button>
         </div>
       </div>
 
-      <!-- I.3 Thanh công cụ nằm dưới Logo -->
-      <nav class="header-nav-bar" aria-label="Thanh công cụ chính">
-        <div class="container" style="display:flex; align-items:center; gap:0.5rem;">
-          <ul class="nav-list">
-            <li class="nav-item">
-              <a href="./index.html" class="nav-link ${activeNav === 'home' ? 'active' : ''}" id="nav-home">Trang chủ</a>
-            </li>
-            <li class="nav-item">
-              <a href="./products.html" class="nav-link ${activeNav === 'products' ? 'active' : ''}" id="nav-products">
-                <span>Sản phẩm</span>
-                <span class="nav-caret">▾</span>
-              </a>
-              <div class="nav-submenu">
-                ${CATEGORIES.map(
-                  (c) => `
-                  <a href="./products.html?cat=${encodeURIComponent(c.id)}" class="nav-sublink">
-                    <span>${escapeHtml(c.name)}</span>
-                    <span>›</span>
-                  </a>
-                `
-                ).join('')}
-              </div>
-            </li>
-            <li class="nav-item">
-              <a href="./blog.html" class="nav-link ${activeNav === 'blog' ? 'active' : ''}" id="nav-blog">
-                <span>Bài viết</span>
-                <span class="nav-caret">▾</span>
-              </a>
-              <div class="nav-submenu">
-                <a href="./blog.html?type=news" class="nav-sublink"><span>Tin tức</span><span>›</span></a>
-                <a href="./blog.html?type=events" class="nav-sublink"><span>Sự kiện</span><span>›</span></a>
-              </div>
-            </li>
-            <li class="nav-item">
-              <a href="./info.html?page=order-guide" class="nav-link ${activeNav === 'info' ? 'active' : ''}" id="nav-info">
-                <span>Thông tin</span>
-                <span class="nav-caret">▾</span>
-              </a>
-              <div class="nav-submenu">
-                <a href="./info.html?page=order-guide" class="nav-sublink"><span>Hướng dẫn đặt hàng</span><span>›</span></a>
-                <a href="./info.html?page=shipping-return" class="nav-sublink"><span>Giao hàng và đổi hàng</span><span>›</span></a>
-                <a href="./info.html?page=vip-program" class="nav-sublink"><span>Khách hàng VIP</span><span>›</span></a>
-                <a href="./info.html?page=about-us" class="nav-sublink"><span>Về chúng tôi</span><span>›</span></a>
-                <a href="./info.html?page=privacy-policy" class="nav-sublink"><span>Chính sách bảo mật thông tin khách hàng</span><span>›</span></a>
-              </div>
-            </li>
+      <!-- Centered 4-Item Primary Navigation Row -->
+      <nav class="header-nav-row" aria-label="Primary Navigation">
+        <div class="container">
+          <ul class="primary-nav-list">
+            <li><a href="./index.html" class="primary-nav-link ${activeTab === 'home' ? 'active' : ''}" id="nav-link-home">HOME</a></li>
+            <li><a href="./shop.html" class="primary-nav-link ${activeTab === 'shop' ? 'active' : ''}" id="nav-link-shop">SHOP</a></li>
+            <li><a href="./gift-studio.html" class="primary-nav-link ${activeTab === 'studio' ? 'active' : ''}" id="nav-link-studio">GIFT STUDIO</a></li>
+            <li><a href="./cherie-moment.html" class="primary-nav-link ${activeTab === 'moment' ? 'active' : ''}" id="nav-link-moment">CHERIÉ MOMENT</a></li>
           </ul>
-
-          <div class="nav-highlight-right">
-            <a href="./tracking.html" class="btn-ghost btn-sm" id="nav-tracking-shortcut">🚚 Tra cứu vận đơn</a>
-            <a href="./after-sales.html" class="nav-aftersales-link" id="nav-aftersales-shortcut">✦ Đánh giá -5% / Đổi trả</a>
-          </div>
         </div>
       </nav>
     </header>
   `;
 }
 
-function buildFooterShell() {
+function renderFooterMarkup() {
   return `
     <footer class="site-footer">
-      <div class="container">
-        <div class="footer-grid">
-          <div>
-            <div class="footer-brand-name">${escapeHtml(BRAND_CONFIG.name)}</div>
-            <p style="font-size:var(--text-sm); margin-bottom:0.85rem;">
-              Hệ thống thương mại điện tử quà tặng cá nhân hóa & quà tặng sự kiện doanh nghiệp. Chọn hộp, khắc tên riêng và xem trước lời chúc thiệp theo thời gian thực.
-            </p>
-            <p style="font-size:var(--text-xs); color:var(--brand-gold-light);">
-              📍 ${escapeHtml(BRAND_CONFIG.address)}<br/>
-              📞 Hotline: ${escapeHtml(BRAND_CONFIG.hotline)} • Email: ${escapeHtml(BRAND_CONFIG.email)}
-            </p>
-          </div>
+      <div class="container footer-wireframe-grid">
+        <div class="footer-brand-col">
+          <a href="./index.html" class="footer-logo-lockup">
+            <span class="footer-seal">C</span>
+            <div>
+              <strong class="footer-brand-title">${escapeHtml(BRAND_INFO.name)}</strong>
+              <span class="footer-brand-sub">A moment to cherish, a memory to keep.</span>
+            </div>
+          </a>
+          <p class="footer-contact-meta">
+            Hotline / Zalo: <strong>${escapeHtml(BRAND_INFO.phone)}</strong><br/>
+            Email: <strong>${escapeHtml(BRAND_INFO.email)}</strong>
+          </p>
+        </div>
 
-          <div>
-            <h3 class="footer-heading">Danh mục Sản phẩm</h3>
-            <ul class="footer-links">
-              <li><a href="./products.html?cat=whats-new">What's New (Mới ra mắt)</a></li>
-              <li><a href="./products.html?cat=graduation">Quà tốt nghiệp</a></li>
-              <li><a href="./products.html?cat=corporate">Quà tặng sự kiện & tổ chức</a></li>
-              <li><a href="./products.html?cat=holiday">Quà tặng dịp lễ</a></li>
-            </ul>
-          </div>
+        <div>
+          <h3 class="footer-col-title">SUPPORT</h3>
+          <ul class="footer-link-list">
+            <li><a href="./info.html?page=contact">Contact Us</a></li>
+            <li><a href="./info.html?page=faqs">FAQs</a></li>
+            <li><a href="./tracking.html">Shippings</a></li>
+            <li><a href="./info.html?page=warranty">Warranty</a></li>
+          </ul>
+        </div>
 
-          <div>
-            <h3 class="footer-heading">Thông tin & Chính sách</h3>
-            <ul class="footer-links">
-              <li><a href="./info.html?page=order-guide">Hướng dẫn đặt hàng</a></li>
-              <li><a href="./info.html?page=shipping-return">Giao hàng và đổi hàng</a></li>
-              <li><a href="./info.html?page=vip-program">Khách hàng VIP</a></li>
-              <li><a href="./info.html?page=about-us">Về chúng tôi</a></li>
-              <li><a href="./info.html?page=privacy-policy">Chính sách bảo mật thông tin KH</a></li>
-            </ul>
-          </div>
+        <div>
+          <h3 class="footer-col-title">POLICY</h3>
+          <ul class="footer-link-list">
+            <li><a href="./info.html?page=terms">Terms &amp; Condition</a></li>
+            <li><a href="./info.html?page=refund-return">Refund &amp; Return</a></li>
+            <li><a href="./info.html?page=shipping-policy">Shipping Policy</a></li>
+            <li><a href="./info.html?page=privacy-policy">Privacy Policy</a></li>
+          </ul>
+        </div>
 
-          <div>
-            <h3 class="footer-heading">Chăm sóc Sau mua hàng</h3>
-            <ul class="footer-links">
-              <li><a href="./tracking.html">Theo dõi mã vận đơn GHN</a></li>
-              <li><a href="./after-sales.html?tab=review">Đánh giá đơn — Nhận giảm 5%</a></li>
-              <li><a href="./after-sales.html?tab=complaint">Gửi khiếu nại đơn hàng</a></li>
-              <li><a href="./after-sales.html?tab=return">Yêu cầu trả hàng & hoàn tiền STK</a></li>
-              <li><a href="${escapeHtml(BRAND_CONFIG.fanpageUrl)}" target="_blank" rel="noopener noreferrer">Kết nối Fanpage Facebook</a></li>
-            </ul>
+        <div>
+          <h3 class="footer-col-title">COMPANY</h3>
+          <ul class="footer-link-list">
+            <li><a href="./about.html">About Us</a></li>
+            <li><a href="./about.html#brand-values">Brand Value</a></li>
+          </ul>
+          <div class="footer-social-row" aria-label="Social Media Links">
+            <a href="${escapeHtml(BRAND_INFO.socials.instagram)}" target="_blank" rel="noopener noreferrer" class="social-circle-link" aria-label="Instagram" title="Instagram">IG</a>
+            <a href="${escapeHtml(BRAND_INFO.socials.facebook)}" target="_blank" rel="noopener noreferrer" class="social-circle-link" aria-label="Facebook" title="Facebook">FB</a>
+            <a href="${escapeHtml(BRAND_INFO.socials.tiktok)}" target="_blank" rel="noopener noreferrer" class="social-circle-link" aria-label="TikTok" title="TikTok">TT</a>
           </div>
         </div>
-        <div class="footer-bottom">
-          <span>© 2026 ${escapeHtml(BRAND_CONFIG.name)}. Bảo lưu mọi quyền.</span>
-          <span>Tuân thủ Luật Bảo vệ quyền lợi người tiêu dùng & Nghị định 13/2023/NĐ-CP</span>
-        </div>
+      </div>
+
+      <div class="container footer-copyright-bar">
+        <span>© 2026 ${escapeHtml(BRAND_INFO.formalName)}. All rights reserved.</span>
+        <span>Cash on Delivery (COD) • Nationwide Delivery via GHN</span>
       </div>
     </footer>
   `;
 }
 
-function injectOverlays() {
-  if (document.getElementById('cherie-global-overlays')) return;
-  const wrap = document.createElement('div');
-  wrap.id = 'cherie-global-overlays';
-  wrap.innerHTML = `
-    <!-- Cart Drawer -->
+function injectGlobalModalsAndDrawers() {
+  if (document.getElementById('cherie-v2-overlays')) return;
+  const host = document.createElement('div');
+  host.id = 'cherie-v2-overlays';
+  host.innerHTML = `
+    <!-- Slide-over Cart Drawer -->
     <div class="drawer-backdrop" id="cart-drawer-backdrop" aria-hidden="true">
-      <aside class="cart-drawer" aria-label="Giỏ hàng của bạn">
+      <aside class="cart-drawer" aria-label="Shopping Cart">
         <div class="cart-drawer-header">
-          <h2>Giỏ hàng của bạn</h2>
-          <button type="button" class="modal-close-btn" id="close-cart-drawer-btn" aria-label="Đóng giỏ hàng">✕</button>
+          <h2>Your Gift Cart</h2>
+          <button type="button" class="modal-close-btn" id="close-cart-btn" aria-label="Close cart">✕</button>
         </div>
         <div class="cart-drawer-body" id="cart-drawer-items"></div>
         <div class="cart-drawer-footer" id="cart-drawer-footer"></div>
       </aside>
     </div>
 
-    <!-- Auth Modal (Sign In: Google, Facebook, Email | Sign Up: Gmail hoặc SĐT) -->
+    <!-- Sign In / Sign Up Modal (Google, Email, Facebook) -->
     <div class="modal-backdrop" id="auth-modal-backdrop" aria-hidden="true">
-      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-heading">
-        <button type="button" class="modal-close-btn" data-close-modal="auth-modal-backdrop" aria-label="Đóng">✕</button>
-        <h2 class="modal-title" id="auth-modal-heading">Chào mừng đến với CHERIÉ BOX</h2>
-        <p class="modal-subtitle">Đăng nhập để tích lũy Hạng thành viên VIP, lưu Voucher giảm 5% và theo dõi vận đơn.</p>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <button type="button" class="modal-close-btn" data-close-modal="auth-modal-backdrop" aria-label="Close">✕</button>
+        <h2 class="modal-title" id="auth-modal-title">Welcome to CheriéBox</h2>
+        <p class="modal-subtitle">Sign in with Google, Facebook, or your email to track orders and save moments.</p>
+
+        <div class="social-auth-grid">
+          <button type="button" class="social-btn" id="auth-google-btn">
+            <span>G</span><span>Continue with Google</span>
+          </button>
+          <button type="button" class="social-btn" id="auth-facebook-btn">
+            <span>f</span><span>Continue with Facebook</span>
+          </button>
+        </div>
+
+        <div class="auth-divider">or with email</div>
 
         <div class="tab-pills">
-          <button type="button" class="tab-pill-btn active" id="auth-tab-signin">Đăng nhập (Sign In)</button>
-          <button type="button" class="tab-pill-btn" id="auth-tab-signup">Đăng ký (Sign Up)</button>
+          <button type="button" class="tab-pill-btn active" id="tab-auth-signin">Sign In</button>
+          <button type="button" class="tab-pill-btn" id="tab-auth-signup">Create Account</button>
         </div>
 
-        <!-- Sign In View -->
-        <div id="auth-signin-pane">
-          <div class="social-auth-grid">
-            <button type="button" class="social-btn" id="btn-social-google">
-              <span>🌐</span><span>Google</span>
-            </button>
-            <button type="button" class="social-btn" id="btn-social-facebook">
-              <span>📘</span><span>Facebook</span>
-            </button>
+        <form id="form-email-signin">
+          <div class="form-group">
+            <label class="form-label" for="signin-email">Email Address</label>
+            <input type="email" id="signin-email" class="form-control" value="emma.nguyen@cheriebox.vn" required />
           </div>
-          <div class="auth-divider">hoặc đăng nhập bằng Email</div>
-          <form id="form-signin">
-            <div class="form-group">
-              <label class="form-label" for="signin-identifier">Email (hoặc SĐT đã đăng ký)</label>
-              <input type="text" id="signin-identifier" class="form-control" value="minhkhue.ftu@gmail.com" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="signin-password">Mật khẩu</label>
-              <input type="password" id="signin-password" class="form-control" value="Password123" required />
-            </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập ngay</button>
-          </form>
-        </div>
+          <div class="form-group">
+            <label class="form-label" for="signin-password">Password</label>
+            <input type="password" id="signin-password" class="form-control" value="Password123" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
 
-        <!-- Sign Up View -->
-        <div id="auth-signup-pane" style="display:none;">
-          <form id="form-signup">
-            <div class="form-group">
-              <label class="form-label" for="signup-name">Họ và tên hiển thị</label>
-              <input type="text" id="signup-name" class="form-control" placeholder="Ví dụ: Lê Minh Anh" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Chọn phương thức đăng ký</label>
-              <div class="tab-pills" style="margin-bottom:0.5rem;">
-                <button type="button" class="tab-pill-btn active" data-signup-method="gmail">Đăng ký bằng Gmail</button>
-                <button type="button" class="tab-pill-btn" data-signup-method="phone">Đăng ký bằng SĐT</button>
-              </div>
-              <input type="hidden" id="signup-method-input" value="gmail" />
-              <input type="text" id="signup-contact" class="form-control" placeholder="tenban@gmail.com" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="signup-password">Tạo mật khẩu (tối thiểu 6 ký tự)</label>
-              <input type="password" id="signup-password" class="form-control" placeholder="••••••••" required />
-            </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Hoàn tất Đăng ký</button>
-          </form>
-        </div>
+        <form id="form-email-signup" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="signup-name">Full Name</label>
+            <input type="text" id="signup-name" class="form-control" placeholder="Your full name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" class="form-control" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signup-password">Password (min 6 chars)</label>
+            <input type="password" id="signup-password" class="form-control" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+        </form>
       </div>
     </div>
 
-    <!-- Account Management Modal -->
-    <div class="modal-backdrop" id="account-modal-backdrop" aria-hidden="true">
-      <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="account-modal-heading">
-        <button type="button" class="modal-close-btn" data-close-modal="account-modal-backdrop" aria-label="Đóng">✕</button>
-        <h2 class="modal-title" id="account-modal-heading">Quản lý Tài khoản Khách hàng</h2>
-        <div id="account-modal-content"></div>
+    <!-- Delivered Notification Action 1: Rating Modal (Stars + Comment ONLY, NO media upload) -->
+    <div class="modal-backdrop" id="rating-modal-backdrop" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title">
+        <button type="button" class="modal-close-btn" data-close-modal="rating-modal-backdrop" aria-label="Close">✕</button>
+        <h2 class="modal-title" id="rating-modal-title">Rate Your Gift Experience</h2>
+        <p class="modal-subtitle" id="rating-modal-order-label">Share your star rating and review comment.</p>
+        <form id="form-order-rating">
+          <input type="hidden" id="rating-order-id" />
+          <div class="form-group">
+            <label class="form-label">Star Rating</label>
+            <div class="star-picker" id="modal-star-picker">
+              <button type="button" class="lit" data-rate-star="1">★</button>
+              <button type="button" class="lit" data-rate-star="2">★</button>
+              <button type="button" class="lit" data-rate-star="3">★</button>
+              <button type="button" class="lit" data-rate-star="4">★</button>
+              <button type="button" class="lit" data-rate-star="5">★</button>
+            </div>
+            <input type="hidden" id="rating-stars-val" value="5" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rating-comment-input">Your Review Comment</label>
+            <textarea id="rating-comment-input" class="form-control" placeholder="Tell us how the gift box and presentation turned out..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Submit Review</button>
+        </form>
       </div>
     </div>
 
-    <!-- QR Code Share Modal -->
-    <div class="modal-backdrop" id="qr-modal-backdrop" aria-hidden="true">
-      <div class="modal-card" style="text-align:center;" role="dialog" aria-modal="true">
-        <button type="button" class="modal-close-btn" data-close-modal="qr-modal-backdrop" aria-label="Đóng">✕</button>
-        <h2 class="modal-title">Trải nghiệm CHERIÉ BOX Trực tiếp</h2>
-        <p class="modal-subtitle">Quét mã QR hoặc mở đường dẫn bên dưới để trải nghiệm trên điện thoại & máy tính.</p>
-        <div id="qr-svg-box" style="display:flex; justify-content:center; margin-block:1rem;"></div>
-        <div id="qr-url-display" style="font-size:var(--text-xs); background:var(--bg-sand); padding:0.6rem; border-radius:var(--radius-xs); word-break:break-all; font-weight:600;"></div>
+    <!-- Delivered Notification Action 2: Return Modal (Strictly 2 Options + Photo/Video Upload) -->
+    <div class="modal-backdrop" id="return-modal-backdrop" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+        <button type="button" class="modal-close-btn" data-close-modal="return-modal-backdrop" aria-label="Close">✕</button>
+        <h2 class="modal-title" id="return-modal-title">Request an Order Return</h2>
+        <p class="modal-subtitle" id="return-modal-order-label">Returns are accepted exclusively for damaged/defective or wrong items.</p>
+        <form id="form-order-return">
+          <input type="hidden" id="return-order-id" />
+          <div class="form-group">
+            <label class="form-label" for="return-reason-select">Select Return Reason *</label>
+            <select id="return-reason-select" class="form-control" required>
+              ${RETURN_REASONS.map(
+                (r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.label)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="return-media-input">Upload Supporting Photo / Video *</label>
+            <input type="file" id="return-media-input" class="form-control" accept="image/*,video/*" required />
+            <span style="font-size:11.5px; color:var(--text-muted); display:block; margin-top:0.3rem;">
+              Please attach a clear photo or video showing the damaged or incorrect item.
+            </span>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Submit Return Request</button>
+        </form>
       </div>
-    </div>
-
-    <!-- Quick Experience Helper Widget -->
-    <div class="demo-widget" id="presenter-demo-widget">
-      <div class="demo-panel" id="presenter-demo-panel">
-        <div class="demo-panel-title">⚡ Lối tắt Trải nghiệm Nhanh</div>
-        <p class="demo-panel-desc">Hỗ trợ chuyển nhanh trạng thái tài khoản & đơn hàng khi thuyết trình hoặc dùng thử:</p>
-        <div class="demo-btn-stack">
-          <button type="button" class="demo-action-btn" id="demo-btn-quick-vip">
-            👑 Đăng nhập nhanh tài khoản VIP Vàng
-          </button>
-          <button type="button" class="demo-action-btn" id="demo-btn-deliver-latest">
-            📦 Xác nhận đã giao đơn mới nhất (Nhận thông báo đánh giá -5%)
-          </button>
-          <button type="button" class="demo-action-btn" id="demo-btn-show-qr">
-            📱 Hiển thị Mã QR chia sẻ Website
-          </button>
-          <button type="button" class="demo-action-btn" id="demo-btn-reset">
-            🔄 Khôi phục dữ liệu mặc định
-          </button>
-        </div>
-      </div>
-      <button type="button" class="demo-fab" id="presenter-demo-toggle" title="Mở lối tắt trải nghiệm nhanh">
-        <span>⚡</span>
-        <span>Trải nghiệm nhanh</span>
-      </button>
     </div>
   `;
-  document.body.appendChild(wrap);
-}
-
-export function openAuthModal(defaultTab = 'signin') {
-  const backdrop = document.getElementById('auth-modal-backdrop');
-  if (!backdrop) return;
-  backdrop.classList.add('open');
-  switchAuthTab(defaultTab);
-}
-
-function switchAuthTab(tab) {
-  const btnIn = document.getElementById('auth-tab-signin');
-  const btnUp = document.getElementById('auth-tab-signup');
-  const paneIn = document.getElementById('auth-signin-pane');
-  const paneUp = document.getElementById('auth-signup-pane');
-  if (!btnIn || !paneIn) return;
-  if (tab === 'signup') {
-    btnUp.classList.add('active');
-    btnIn.classList.remove('active');
-    paneUp.style.display = 'block';
-    paneIn.style.display = 'none';
-  } else {
-    btnIn.classList.add('active');
-    btnUp.classList.remove('active');
-    paneIn.style.display = 'block';
-    paneUp.style.display = 'none';
-  }
-}
-
-export function openAccountModal(section = 'profile') {
-  const state = getState();
-  if (!state.currentUser) {
-    openAuthModal('signin');
-    return;
-  }
-  const backdrop = document.getElementById('account-modal-backdrop');
-  const container = document.getElementById('account-modal-content');
-  if (!backdrop || !container) return;
-
-  const user = state.currentUser;
-  const { current: vip, nextTier } = getVipTierBySpent(user.totalSpent);
-  const progressPct = nextTier
-    ? Math.min(100, Math.round((user.totalSpent / nextTier.minSpent) * 100))
-    : 100;
-
-  const tabsHtml = `
-    <div class="tab-pills" style="flex-wrap:wrap;">
-      <button type="button" class="tab-pill-btn ${section === 'profile' ? 'active' : ''}" data-acc-sec="profile">Thông tin tài khoản</button>
-      <button type="button" class="tab-pill-btn ${section === 'settings' ? 'active' : ''}" data-acc-sec="settings">Cài đặt</button>
-      <button type="button" class="tab-pill-btn ${section === 'rename' ? 'active' : ''}" data-acc-sec="rename">Đổi tên tài khoản</button>
-      <button type="button" class="tab-pill-btn ${section === 'password' ? 'active' : ''}" data-acc-sec="password">Đổi mật khẩu</button>
-    </div>
-  `;
-
-  let bodyHtml = '';
-  if (section === 'profile') {
-    const activeVouchers = state.vouchers.filter((v) => !v.used);
-    bodyHtml = `
-      <div style="background:var(--bg-sand); padding:1.1rem; border-radius:var(--radius-md); margin-bottom:1.1rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-          <div>
-            <strong style="font-size:var(--text-md);">${vip.icon} ${escapeHtml(vip.name)}</strong>
-            <p style="font-size:var(--text-xs); color:var(--text-secondary);">Chi tiêu tích lũy: <strong>${formatVND(user.totalSpent)}</strong> • Ưu đãi tự động: <strong>Giảm ${vip.discountPct}%</strong></p>
-          </div>
-          <a href="./info.html?page=vip-program" class="btn btn-secondary btn-sm">Quyền lợi VIP</a>
-        </div>
-        <div style="height:8px; background:var(--bg-surface); border-radius:99px; overflow:hidden; margin-top:0.65rem;">
-          <div style="height:100%; width:${progressPct}%; background:var(--brand-gold);"></div>
-        </div>
-        <p style="font-size:11.5px; color:var(--text-secondary); margin-top:0.35rem;">
-          ${nextTier ? `Còn ${formatVND(nextTier.minSpent - user.totalSpent)} nữa để thăng lên ${nextTier.icon} ${nextTier.name}` : 'Bạn đang ở hạng thành viên cao nhất của Cherié Box!'}
-        </p>
-      </div>
-
-      <div class="form-row-2" style="margin-bottom:1rem;">
-        <div style="padding:0.75rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm);">
-          <span style="font-size:11.5px; color:var(--text-muted);">Họ tên tài khoản</span>
-          <strong style="display:block;">${escapeHtml(user.name)}</strong>
-        </div>
-        <div style="padding:0.75rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm);">
-          <span style="font-size:11.5px; color:var(--text-muted);">Liên hệ (Email / SĐT)</span>
-          <strong style="display:block;">${escapeHtml(user.email)} • ${escapeHtml(user.phone)}</strong>
-        </div>
-      </div>
-
-      <h3 style="font-size:var(--text-sm); font-weight:700; margin-bottom:0.5rem;">🎟️ Ví Voucher khả dụng (${activeVouchers.length})</h3>
-      <div class="voucher-wallet-list" style="margin-bottom:1.1rem;">
-        ${
-          activeVouchers.length
-            ? activeVouchers
-                .map(
-                  (v) => `
-                <div class="voucher-ticket">
-                  <div>
-                    <strong>${escapeHtml(v.code)}</strong> — ${escapeHtml(v.desc)}
-                  </div>
-                  <span class="badge badge-wholesale">Giảm ${v.discountPct}%</span>
-                </div>`
-                )
-                .join('')
-            : '<p style="font-size:var(--text-xs); color:var(--text-muted);">Hiện chưa có voucher khả dụng.</p>'
-        }
-      </div>
-
-      <h3 style="font-size:var(--text-sm); font-weight:700; margin-bottom:0.5rem;">📦 Đơn hàng gần đây (${state.orders.length})</h3>
-      <div style="display:flex; flex-direction:column; gap:0.5rem;">
-        ${state.orders
-          .slice(0, 4)
-          .map(
-            (o) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0.85rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); font-size:var(--text-xs);">
-              <div>
-                <strong>#${escapeHtml(o.orderId)}</strong> • Vận đơn: <a href="./tracking.html?code=${encodeURIComponent(o.trackingCode)}" style="color:var(--brand-primary); font-weight:600;">${escapeHtml(o.trackingCode)}</a>
-                <div style="color:var(--text-secondary);">${formatVND(o.total)} • ${o.status === 'delivered' ? 'Đã giao thành công' : 'Đang vận chuyển'}</div>
-              </div>
-              <a href="./tracking.html?code=${encodeURIComponent(o.trackingCode)}" class="btn btn-secondary btn-sm">Theo dõi</a>
-            </div>
-          `
-          )
-          .join('')}
-      </div>
-    `;
-  } else if (section === 'settings') {
-    bodyHtml = `
-      <form id="form-acc-settings">
-        <div class="form-group">
-          <label class="form-label" for="acc-set-phone">Số điện thoại liên hệ</label>
-          <input type="text" id="acc-set-phone" class="form-control" value="${escapeHtml(user.phone)}" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="acc-set-address">Địa chỉ nhận hàng mặc định</label>
-          <textarea id="acc-set-address" class="form-control" required>${escapeHtml(user.defaultAddress)}</textarea>
-        </div>
-        <div class="form-group" style="display:flex; flex-direction:column; gap:0.45rem;">
-          <label style="display:flex; align-items:center; gap:0.5rem; font-size:var(--text-sm);">
-            <input type="checkbox" id="acc-set-push" ${user.settings?.orderPushNoti ? 'checked' : ''} />
-            Nhận thông báo đẩy mã vận đơn & nhắc đánh giá nhận Voucher 5%
-          </label>
-          <label style="display:flex; align-items:center; gap:0.5rem; font-size:var(--text-sm);">
-            <input type="checkbox" id="acc-set-promo" ${user.settings?.promoEmails ? 'checked' : ''} />
-            Nhận bản tin ưu đãi mùa lễ & quà tặng VIP qua Email
-          </label>
-        </div>
-        <button type="submit" class="btn btn-primary">Lưu cài đặt tài khoản</button>
-      </form>
-    `;
-  } else if (section === 'rename') {
-    bodyHtml = `
-      <form id="form-acc-rename">
-        <div class="form-group">
-          <label class="form-label">Tên tài khoản hiện tại</label>
-          <input type="text" class="form-control" value="${escapeHtml(user.name)}" disabled />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="acc-new-name">Tên hiển thị mới</label>
-          <input type="text" id="acc-new-name" class="form-control" placeholder="Nhập tên mới của bạn..." required />
-        </div>
-        <button type="submit" class="btn btn-primary">Cập nhật tên tài khoản</button>
-      </form>
-    `;
-  } else if (section === 'password') {
-    bodyHtml = `
-      <form id="form-acc-password">
-        <div class="form-group">
-          <label class="form-label" for="acc-old-pass">Mật khẩu hiện tại (Mặc định mẫu: Password123)</label>
-          <input type="password" id="acc-old-pass" class="form-control" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="acc-new-pass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-          <input type="password" id="acc-new-pass" class="form-control" required />
-        </div>
-        <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
-      </form>
-    `;
-  }
-
-  container.innerHTML = tabsHtml + bodyHtml;
-  backdrop.classList.add('open');
-
-  container.querySelectorAll('[data-acc-sec]').forEach((btn) => {
-    btn.addEventListener('click', () => openAccountModal(btn.dataset.accSec));
-  });
-
-  const formSettings = document.getElementById('form-acc-settings');
-  if (formSettings) {
-    formSettings.addEventListener('submit', (e) => {
-      e.preventDefault();
-      try {
-        updateAccountProfileAndSettings({
-          phone: document.getElementById('acc-set-phone').value,
-          defaultAddress: document.getElementById('acc-set-address').value,
-          orderPushNoti: document.getElementById('acc-set-push').checked,
-          promoEmails: document.getElementById('acc-set-promo').checked
-        });
-        showToast('Đã lưu cài đặt tài khoản & địa chỉ mặc định!');
-        openAccountModal('profile');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-  }
-
-  const formRename = document.getElementById('form-acc-rename');
-  if (formRename) {
-    formRename.addEventListener('submit', (e) => {
-      e.preventDefault();
-      try {
-        updateAccountName(document.getElementById('acc-new-name').value);
-        showToast('Đã đổi tên tài khoản thành công!');
-        openAccountModal('profile');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-  }
-
-  const formPass = document.getElementById('form-acc-password');
-  if (formPass) {
-    formPass.addEventListener('submit', (e) => {
-      e.preventDefault();
-      try {
-        updateAccountPassword(
-          document.getElementById('acc-old-pass').value,
-          document.getElementById('acc-new-pass').value
-        );
-        showToast('Đã đổi mật khẩu an toàn thành công!');
-        openAccountModal('profile');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-  }
+  document.body.appendChild(host);
 }
 
 export function openCartDrawer() {
-  const backdrop = document.getElementById('cart-drawer-backdrop');
-  if (backdrop) backdrop.classList.add('open');
+  document.getElementById('cart-drawer-backdrop')?.classList.add('open');
 }
 
-function syncDynamicHeaderAndCart() {
-  const state = getState();
-  const authSlot = document.getElementById('header-auth-slot');
-  const cartBadge = document.getElementById('header-cart-badge');
-  const notiBadge = document.getElementById('header-noti-badge');
-  const notiList = document.getElementById('header-noti-list');
+export function openAuthModal() {
+  document.getElementById('auth-modal-backdrop')?.classList.add('open');
+}
 
-  // 1. Auth vs Logged-in Account + VIP Tier icon next to account
+export function openRatingModal(orderId) {
+  const modal = document.getElementById('rating-modal-backdrop');
+  if (!modal) return;
+  document.getElementById('rating-order-id').value = orderId;
+  document.getElementById('rating-modal-order-label').textContent = `Order #${orderId} — Your review will appear on the product page.`;
+  document.getElementById('rating-comment-input').value = '';
+  modal.classList.add('open');
+}
+
+export function openReturnModal(orderId) {
+  const modal = document.getElementById('return-modal-backdrop');
+  if (!modal) return;
+  document.getElementById('return-order-id').value = orderId;
+  document.getElementById('return-modal-order-label').textContent = `Order #${orderId} — Select one of the two eligible reasons and upload photo/video evidence.`;
+  document.getElementById('return-media-input').value = '';
+  modal.classList.add('open');
+}
+
+function syncHeaderAndCartState() {
+  const state = getState();
+
+  // 1. Auth Slot: 'Sign In' text button initially -> User Silhouette Icon after Sign In!
+  const authSlot = document.getElementById('header-auth-slot');
   if (authSlot) {
     if (!state.currentUser) {
       authSlot.innerHTML = `
-        <div class="auth-trigger-wrap">
-          <button type="button" class="signin-trigger-btn" id="header-signin-trigger">
-            <span>👤</span>
-            <span>Sign In</span>
-          </button>
-          <!-- Bấm vào Sign In có 2 option: Sign In và Sign Up -->
-          <div class="auth-choice-popover" id="header-auth-choice-popover">
-            <div class="auth-choice-caption">Tài khoản khách hàng Cherié Box</div>
-            <button type="button" class="btn btn-primary btn-sm" id="popover-choose-signin">Đăng nhập (Sign In)</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="popover-choose-signup">Đăng ký mới (Sign Up)</button>
-          </div>
-        </div>
+        <button type="button" class="header-signin-btn" id="header-signin-btn">Sign In</button>
       `;
     } else {
-      const user = state.currentUser;
-      const { current: vip } = getVipTierBySpent(user.totalSpent);
       authSlot.innerHTML = `
-        <div class="logged-in-group">
-          <!-- Icon Hạng thành viên nằm ngay bên cạnh tài khoản khách hàng -->
-          <button type="button" class="vip-tier-pill" id="header-vip-badge-btn" title="Hạng thành viên hiện tại: ${escapeHtml(vip.name)}">
-            <span>${vip.icon}</span>
-            <span>${escapeHtml(vip.shortLabel)}</span>
-          </button>
-
-          <!-- Tài khoản khách hàng: bấm vào trải thông tin xuống đủ 5 mục -->
-          <div class="account-cluster-wrap">
-            <button type="button" class="account-trigger-btn" id="header-account-trigger">
-              <span class="account-avatar">${escapeHtml(getAvatarInitials(user.name))}</span>
-              <span class="account-name-short">${escapeHtml(user.name)}</span>
-              <span style="font-size:10px; opacity:0.65;">▾</span>
-            </button>
-            <div class="dropdown-panel" id="header-account-dropdown">
-              <div class="dropdown-user-header">
-                <strong>${escapeHtml(user.name)}</strong>
-                <span>${vip.icon} ${escapeHtml(vip.name)} • Giảm ${vip.discountPct}%</span>
-              </div>
-              <button type="button" class="dropdown-menu-item" data-open-acc="profile">👤 Thông tin tài khoản</button>
-              <button type="button" class="dropdown-menu-item" data-open-acc="settings">⚙️ Cài đặt</button>
-              <button type="button" class="dropdown-menu-item" data-open-acc="rename">✏️ Đổi tên tài khoản</button>
-              <button type="button" class="dropdown-menu-item" data-open-acc="password">🔒 Đổi mật khẩu</button>
-              <button type="button" class="dropdown-menu-item danger" id="header-logout-btn">🚪 Đăng xuất</button>
-            </div>
+        <button type="button" class="header-icon-btn user-avatar-icon-btn" id="header-user-menu-btn" title="${escapeHtml(state.currentUser.name)}" aria-label="Account menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>
+        </button>
+        <div class="user-dropdown-menu" id="header-user-dropdown">
+          <div class="user-dropdown-head">
+            <strong>${escapeHtml(state.currentUser.name)}</strong>
+            <span>${escapeHtml(state.currentUser.email)}</span>
           </div>
+          <a href="./tracking.html" class="user-dropdown-link">My Orders &amp; Tracking (${state.orders.length})</a>
+          <a href="./cherie-moment.html?filter=saved" class="user-dropdown-link">Saved Moments</a>
+          <button type="button" class="user-dropdown-link danger" id="header-signout-btn">Sign Out</button>
         </div>
       `;
     }
   }
 
-  // 2. Badges
-  const totals = getCartTotals();
+  // 2. Cart Badge & Drawer
+  const cartSummary = getCartSummary();
+  const cartBadge = document.getElementById('header-cart-badge');
   if (cartBadge) {
-    cartBadge.textContent = totals.totalCount;
-    cartBadge.classList.toggle('hidden', totals.totalCount === 0);
+    cartBadge.textContent = cartSummary.count;
+    cartBadge.classList.toggle('hidden', cartSummary.count === 0);
   }
 
-  const unreadCount = state.notifications.filter((n) => n.unread).length;
-  if (notiBadge) {
-    notiBadge.textContent = unreadCount;
-    notiBadge.classList.toggle('hidden', unreadCount === 0);
-  }
-
-  // 3. Notification Bell List
-  if (notiList) {
-    if (!state.notifications.length) {
-      notiList.innerHTML = `<p style="padding:1.5rem; text-align:center; font-size:var(--text-xs); color:var(--text-muted);">Chưa có thông báo mới.</p>`;
-    } else {
-      notiList.innerHTML = state.notifications
-        .map((n) => {
-          const icon =
-            n.type === 'shipping' ? '🚚' : n.type === 'review_invite' ? '⭐' : n.type === 'voucher_reward' ? '🎟️' : '🔔';
-          return `
-            <div class="noti-item ${n.unread ? 'unread' : ''}" data-noti-id="${escapeHtml(n.id)}" data-noti-link="${escapeHtml(n.link || './index.html')}">
-              <div class="noti-icon">${icon}</div>
-              <div class="noti-body">
-                <div class="noti-title">${escapeHtml(n.title)}</div>
-                <div class="noti-desc">${escapeHtml(n.message)}</div>
-                ${n.ctaText ? `<span class="noti-cta">${escapeHtml(n.ctaText)}</span>` : ''}
-                <div class="noti-time">${escapeHtml(n.createdAt)}</div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-  }
-
-  // 4. Cart Drawer Contents
   const cartItemsEl = document.getElementById('cart-drawer-items');
   const cartFooterEl = document.getElementById('cart-drawer-footer');
   if (cartItemsEl && cartFooterEl) {
     if (!state.cart.length) {
       cartItemsEl.innerHTML = `
         <div style="text-align:center; padding:3rem 1rem;">
-          <div style="font-size:2.4rem; margin-bottom:0.5rem;">🎁</div>
-          <p style="font-weight:600; margin-bottom:0.35rem;">Giỏ quà của bạn đang trống</p>
-          <p style="font-size:var(--text-xs); color:var(--text-secondary); margin-bottom:1.2rem;">Hãy chọn một set quà và tự tay khắc tên lên nắp hộp nhé!</p>
-          <a href="./products.html" class="btn btn-primary btn-sm">Khám phá Sản phẩm</a>
+          <p style="font-family:var(--font-display); font-size:1.45rem; margin-bottom:0.35rem;">Your cart is empty</p>
+          <p style="font-size:var(--text-xs); color:var(--text-secondary); margin-bottom:1.25rem;">Explore curated Ready-Made Boxes or build your own in The Gift Studio.</p>
+          <div style="display:flex; gap:0.5rem; justify-content:center;">
+            <a href="./shop.html" class="btn btn-primary btn-sm">Shop Boxes</a>
+            <a href="./gift-studio.html" class="btn btn-secondary btn-sm">Gift Studio</a>
+          </div>
         </div>
       `;
       cartFooterEl.innerHTML = '';
@@ -744,25 +419,24 @@ function syncDynamicHeaderAndCart() {
         .map(
           (item) => `
           <div class="cart-item">
-            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.productName)}" class="cart-item-img" />
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="cart-item-img" />
             <div class="cart-item-info">
-              <div class="cart-item-title">${escapeHtml(item.productName)}</div>
-              <div class="cart-item-custom">
-                <div><strong>Box:</strong> ${escapeHtml(item.boxName)} ${item.boxFee ? `(+${formatVND(item.boxFee)})` : ''}</div>
-                ${item.boxEngraving ? `<div><strong>Tên trên Box:</strong> "${escapeHtml(item.boxEngraving)}"</div>` : ''}
-                ${item.cardMessage ? `<div><strong>Thiệp:</strong> "${escapeHtml(item.cardMessage)}"</div>` : ''}
-                <div style="color:var(--brand-sage); font-weight:600;">${escapeHtml(item.wholesaleLabel)}</div>
-              </div>
+              <div class="cart-item-title">${escapeHtml(item.title)}</div>
+              <div class="cart-item-meta">${escapeHtml(item.itemsSummary)}</div>
+              ${
+                item.lidName
+                  ? `<div class="cart-item-tag">Lid Name: "${escapeHtml(item.lidName)}" ${item.engravingFee ? `(+${formatVND(item.engravingFee)})` : '(Free)'}</div>`
+                  : ''
+              }
+              ${item.cardNote ? `<div class="cart-item-tag">Card: "${escapeHtml(item.cardNote)}"</div>` : ''}
               <div class="cart-item-bottom">
                 <div class="qty-stepper">
-                  <button type="button" data-cart-dec="${escapeHtml(item.cartItemId)}" aria-label="Giảm số lượng">−</button>
+                  <button type="button" data-cart-dec="${escapeHtml(item.cartItemId)}" aria-label="Decrease">−</button>
                   <span>${item.quantity}</span>
-                  <button type="button" data-cart-inc="${escapeHtml(item.cartItemId)}" aria-label="Tăng số lượng">+</button>
+                  <button type="button" data-cart-inc="${escapeHtml(item.cartItemId)}" aria-label="Increase">+</button>
                 </div>
-                <strong style="font-size:var(--text-sm); color:var(--brand-primary);">
-                  ${formatVND((item.unitPrice + item.boxFee) * item.quantity)}
-                </strong>
-                <button type="button" data-cart-rm="${escapeHtml(item.cartItemId)}" style="font-size:var(--text-xs); color:var(--text-muted);" title="Xóa">✕</button>
+                <strong style="color:var(--brand-primary); font-size:var(--text-sm);">${formatVND(item.unitPrice * item.quantity)}</strong>
+                <button type="button" data-cart-rm="${escapeHtml(item.cartItemId)}" class="cart-remove-btn" aria-label="Remove">✕</button>
               </div>
             </div>
           </div>
@@ -771,129 +445,162 @@ function syncDynamicHeaderAndCart() {
         .join('');
 
       cartFooterEl.innerHTML = `
-        ${
-          totals.vipDiscount > 0
-            ? `<div style="display:flex; justify-content:space-between; font-size:var(--text-xs); color:var(--brand-sage); margin-bottom:0.35rem;">
-                <span>Đặc quyền thành viên VIP (-${totals.vipPct}%):</span>
-                <span>-${formatVND(totals.vipDiscount)}</span>
-              </div>`
-            : ''
-        }
         <div class="cart-summary-row">
-          <span>Tạm tính (${totals.totalCount} hộp):</span>
-          <span style="color:var(--brand-primary);">${formatVND(totals.itemsSubtotal - totals.vipDiscount)}</span>
+          <span>Subtotal (${cartSummary.count} ${cartSummary.count === 1 ? 'box' : 'boxes'})</span>
+          <strong style="color:var(--brand-primary);">${formatVND(cartSummary.subtotal)}</strong>
         </div>
-        <a href="./checkout.html" class="btn btn-primary" style="width:100%;" id="cart-go-checkout-btn">
-          Tiến hành Đặt hàng & Áp Voucher →
-        </a>
+        <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:0.8rem;">GHN delivery fee calculated at Cash on Delivery (COD) checkout.</p>
+        <a href="./checkout.html" class="btn btn-primary" style="width:100%;" id="cart-checkout-btn">Complete Your Order →</a>
       `;
+    }
+  }
+
+  // 3. Notification Bell Badge & Inline Rating / Return Buttons
+  const unreadCount = state.notifications.filter((n) => n.unread).length;
+  const notiBadge = document.getElementById('header-noti-badge');
+  if (notiBadge) {
+    notiBadge.textContent = unreadCount;
+    notiBadge.classList.toggle('hidden', unreadCount === 0);
+  }
+
+  const notiList = document.getElementById('header-noti-list');
+  if (notiList) {
+    if (!state.notifications.length) {
+      notiList.innerHTML = `<p style="padding:1.5rem; text-align:center; font-size:var(--text-xs); color:var(--text-muted);">No notifications yet.</p>`;
+    } else {
+      notiList.innerHTML = state.notifications
+        .map((n) => {
+          const linkedOrder = state.orders.find((o) => o.orderId === n.orderId);
+          const isDelivered = n.type === 'delivered';
+          const ratedDone = linkedOrder?.rated;
+          const returnDone = linkedOrder?.returnSubmitted;
+
+          return `
+            <div class="noti-card ${n.unread ? 'unread' : ''}" data-noti-id="${escapeHtml(n.id)}">
+              <div class="noti-card-top">
+                <strong>${escapeHtml(n.title)}</strong>
+                <span>${escapeHtml(n.createdAt)}</span>
+              </div>
+              <p class="noti-card-msg">${escapeHtml(n.message)}</p>
+              ${
+                isDelivered
+                  ? `<div class="noti-inline-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-open-rating="${escapeHtml(n.orderId)}" ${ratedDone ? 'disabled' : ''}>
+                        ${ratedDone ? '★ Rated' : '★ Rating'}
+                      </button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-open-return="${escapeHtml(n.orderId)}" ${returnDone ? 'disabled' : ''}>
+                        ${returnDone ? 'Return Sent' : '↩ Return'}
+                      </button>
+                    </div>`
+                  : n.link
+                  ? `<a href="${escapeHtml(n.link)}" class="noti-track-link">Track Shipment on GHN →</a>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
     }
   }
 }
 
-function bindHeaderEvents() {
-  // Delegated click handling for dynamic header popovers, cart, modals & demo widget
+function bindGlobalEvents() {
   document.addEventListener('click', (e) => {
-    const signInTrigger = e.target.closest('#header-signin-trigger');
-    const authChoicePopover = document.getElementById('header-auth-choice-popover');
-    if (signInTrigger && authChoicePopover) {
+    // Sign In button
+    if (e.target.closest('#header-signin-btn')) {
+      openAuthModal();
+      return;
+    }
+
+    // Logged-in User Silhouette Dropdown
+    const userBtn = e.target.closest('#header-user-menu-btn');
+    if (userBtn) {
       e.stopPropagation();
-      closeAllHeaderDropdowns('auth-choice');
-      authChoicePopover.classList.toggle('open');
+      document.getElementById('header-noti-popover')?.classList.remove('open');
+      document.getElementById('header-user-dropdown')?.classList.toggle('open');
       return;
     }
 
-    if (e.target.closest('#popover-choose-signin')) {
-      closeAllHeaderDropdowns();
-      openAuthModal('signin');
-      return;
-    }
-    if (e.target.closest('#popover-choose-signup')) {
-      closeAllHeaderDropdowns();
-      openAuthModal('signup');
+    if (e.target.closest('#header-signout-btn')) {
+      signOutUser();
+      showToast('Signed out successfully.');
       return;
     }
 
-    const vipBtn = e.target.closest('#header-vip-badge-btn');
-    if (vipBtn) {
-      openAccountModal('profile');
-      return;
-    }
-
-    const accTrigger = e.target.closest('#header-account-trigger');
-    const accDropdown = document.getElementById('header-account-dropdown');
-    if (accTrigger && accDropdown) {
+    // Notification Bell Popover
+    if (e.target.closest('#header-noti-btn')) {
       e.stopPropagation();
-      closeAllHeaderDropdowns('account');
-      accDropdown.classList.toggle('open');
+      document.getElementById('header-user-dropdown')?.classList.remove('open');
+      document.getElementById('header-noti-popover')?.classList.toggle('open');
       return;
     }
 
-    const openAccItem = e.target.closest('[data-open-acc]');
-    if (openAccItem) {
-      closeAllHeaderDropdowns();
-      openAccountModal(openAccItem.dataset.openAcc);
-      return;
-    }
-
-    if (e.target.closest('#header-logout-btn')) {
-      closeAllHeaderDropdowns();
-      logoutUser();
-      showToast('Đã đăng xuất khỏi tài khoản.');
-      return;
-    }
-
-    const notiBtn = e.target.closest('#header-noti-btn');
-    const notiPanel = document.getElementById('header-noti-panel');
-    if (notiBtn && notiPanel) {
-      e.stopPropagation();
-      closeAllHeaderDropdowns('noti');
-      notiPanel.classList.toggle('open');
-      return;
-    }
-
-    if (e.target.closest('#mark-all-noti-read-btn')) {
+    if (e.target.closest('#mark-all-read-btn')) {
       e.stopPropagation();
       markAllNotificationsRead();
       return;
     }
 
-    const notiItem = e.target.closest('[data-noti-id]');
-    if (notiItem) {
-      markNotificationRead(notiItem.dataset.notiId);
-      window.location.href = notiItem.dataset.notiLink;
+    if (e.target.closest('#simulate-delivered-btn')) {
+      e.stopPropagation();
+      try {
+        const order = markOrderAsDelivered();
+        showToast(`Order #${order.orderId} marked as Delivered! Rating & Return actions are ready.`);
+      } catch (err) {
+        showToast(err.message);
+      }
       return;
     }
 
+    const rateBtn = e.target.closest('[data-open-rating]');
+    if (rateBtn && !rateBtn.disabled) {
+      document.getElementById('header-noti-popover')?.classList.remove('open');
+      openRatingModal(rateBtn.dataset.openRating);
+      return;
+    }
+
+    const retBtn = e.target.closest('[data-open-return]');
+    if (retBtn && !retBtn.disabled) {
+      document.getElementById('header-noti-popover')?.classList.remove('open');
+      openReturnModal(retBtn.dataset.openReturn);
+      return;
+    }
+
+    const notiCard = e.target.closest('[data-noti-id]');
+    if (notiCard && !e.target.closest('button')) {
+      markNotificationRead(notiCard.dataset.notiId);
+    }
+
+    // Cart Drawer
     if (e.target.closest('#header-cart-btn')) {
       openCartDrawer();
       return;
     }
-
-    if (e.target.closest('#close-cart-drawer-btn') || e.target.id === 'cart-drawer-backdrop') {
+    if (e.target.closest('#close-cart-btn') || e.target.id === 'cart-drawer-backdrop') {
       document.getElementById('cart-drawer-backdrop')?.classList.remove('open');
       return;
     }
 
-    const decBtn = e.target.closest('[data-cart-dec]');
-    if (decBtn) {
-      updateCartItemQty(decBtn.dataset.cartDec, -1);
+    const dec = e.target.closest('[data-cart-dec]');
+    if (dec) {
+      updateCartQty(dec.dataset.cartDec, -1);
       return;
     }
-    const incBtn = e.target.closest('[data-cart-inc]');
-    if (incBtn) {
-      updateCartItemQty(incBtn.dataset.cartInc, 1);
+    const inc = e.target.closest('[data-cart-inc]');
+    if (inc) {
+      updateCartQty(inc.dataset.cartInc, 1);
       return;
     }
-    const rmBtn = e.target.closest('[data-cart-rm]');
-    if (rmBtn) {
-      removeCartItem(rmBtn.dataset.cartRm);
+    const rm = e.target.closest('[data-cart-rm]');
+    if (rm) {
+      removeCartItem(rm.dataset.cartRm);
       return;
     }
 
-    const closeModalBtn = e.target.closest('[data-close-modal]');
-    if (closeModalBtn) {
-      document.getElementById(closeModalBtn.dataset.closeModal)?.classList.remove('open');
+    // Modal close
+    const closeBtn = e.target.closest('[data-close-modal]');
+    if (closeBtn) {
+      document.getElementById(closeBtn.dataset.closeModal)?.classList.remove('open');
       return;
     }
     if (e.target.classList.contains('modal-backdrop')) {
@@ -901,173 +608,166 @@ function bindHeaderEvents() {
       return;
     }
 
-    // Close open header popovers when clicking outside
-    if (!e.target.closest('.noti-wrap') && !e.target.closest('.account-cluster-wrap') && !e.target.closest('.auth-trigger-wrap') && !e.target.closest('.search-box-wrap')) {
-      closeAllHeaderDropdowns();
+    // Click outside popovers
+    if (!e.target.closest('.header-popover-anchor') && !e.target.closest('.header-search-wrap')) {
+      document.getElementById('header-noti-popover')?.classList.remove('open');
+      document.getElementById('header-user-dropdown')?.classList.remove('open');
+      document.getElementById('global-search-dropdown')?.classList.remove('open');
     }
   });
 
-  // Live Search Autocomplete
+  // Live Header Search Autocomplete
   const searchInput = document.getElementById('global-search-input');
-  const searchSuggest = document.getElementById('global-search-suggestions');
-  if (searchInput && searchSuggest) {
-    searchInput.addEventListener('input', () => {
-      const kw = searchInput.value.trim().toLowerCase();
-      if (!kw) {
-        searchSuggest.classList.remove('open');
-        return;
-      }
-      const matches = getAllProducts()
-        .filter(
-          (p) =>
-            p.name.toLowerCase().includes(kw) ||
-            p.summary.toLowerCase().includes(kw) ||
-            p.itemsInside.some((it) => it.toLowerCase().includes(kw))
+  const searchDropdown = document.getElementById('global-search-dropdown');
+  searchInput?.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      searchDropdown?.classList.remove('open');
+      return;
+    }
+    const boxHits = READY_MADE_SKUS.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.occasionLabel.toLowerCase().includes(q) ||
+        s.itemsIncluded.some((i) => i.toLowerCase().includes(q))
+    ).slice(0, 4);
+
+    const itemHits = ALL_STUDIO_ITEMS.filter((i) => i.name.toLowerCase().includes(q)).slice(0, 2);
+
+    if (!boxHits.length && !itemHits.length) {
+      searchDropdown.innerHTML = `<div style="padding:0.75rem 1rem; font-size:var(--text-xs); color:var(--text-muted);">No matching gifts for "${escapeHtml(searchInput.value)}".</div>`;
+    } else {
+      searchDropdown.innerHTML = [
+        ...boxHits.map(
+          (b) => `
+          <a href="./product.html?id=${encodeURIComponent(b.id)}" class="search-hit-item">
+            <img src="${escapeHtml(b.images[0])}" alt="" />
+            <div>
+              <strong>${escapeHtml(b.name)} — ${escapeHtml(b.sizeLabel)}</strong>
+              <span>${escapeHtml(b.occasionLabel)} • ${formatVND(b.price)}</span>
+            </div>
+          </a>
+        `
+        ),
+        ...itemHits.map(
+          (it) => `
+          <a href="./gift-studio.html" class="search-hit-item">
+            <img src="${escapeHtml(it.image)}" alt="" />
+            <div>
+              <strong>${escapeHtml(it.name)} (Gift Studio Pick)</strong>
+              <span>${escapeHtml(it.categoryLabel)} • ${formatVND(it.price)}</span>
+            </div>
+          </a>
+        `
         )
-        .slice(0, 5);
-
-      if (!matches.length) {
-        searchSuggest.innerHTML = `<div style="padding:0.8rem 1rem; font-size:var(--text-xs); color:var(--text-muted);">Không tìm thấy hộp quà khớp với "${escapeHtml(searchInput.value)}".</div>`;
-      } else {
-        searchSuggest.innerHTML = matches
-          .map(
-            (m) => `
-            <a href="./product.html?id=${encodeURIComponent(m.id)}" class="search-suggestion-item">
-              <img src="${escapeHtml(m.images[0])}" alt="" class="search-suggestion-thumb" />
-              <div class="search-suggestion-meta">
-                <div class="search-suggestion-title">${escapeHtml(m.name)}</div>
-                <div class="search-suggestion-price">${formatVND(m.basePrice)}</div>
-              </div>
-            </a>
-          `
-          )
-          .join('');
-      }
-      searchSuggest.classList.add('open');
-    });
-  }
-
-  // Auth Modal Interactions
-  document.getElementById('auth-tab-signin')?.addEventListener('click', () => switchAuthTab('signin'));
-  document.getElementById('auth-tab-signup')?.addEventListener('click', () => switchAuthTab('signup'));
-
-  document.querySelectorAll('[data-signup-method]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-signup-method]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      const method = btn.dataset.signupMethod;
-      document.getElementById('signup-method-input').value = method;
-      const contactInput = document.getElementById('signup-contact');
-      contactInput.placeholder = method === 'phone' ? 'Nhập SĐT (ví dụ: 0908123456)' : 'tenban@gmail.com';
-    });
+      ].join('');
+    }
+    searchDropdown.classList.add('open');
   });
 
-  document.getElementById('btn-social-google')?.addEventListener('click', () => {
-    const user = loginWithSocialProvider('google');
+  // Auth Modal Tabs & Submissions
+  const tabIn = document.getElementById('tab-auth-signin');
+  const tabUp = document.getElementById('tab-auth-signup');
+  const formIn = document.getElementById('form-email-signin');
+  const formUp = document.getElementById('form-email-signup');
+
+  tabIn?.addEventListener('click', () => {
+    tabIn.classList.add('active');
+    tabUp.classList.remove('active');
+    formIn.style.display = 'block';
+    formUp.style.display = 'none';
+  });
+  tabUp?.addEventListener('click', () => {
+    tabUp.classList.add('active');
+    tabIn.classList.remove('active');
+    formUp.style.display = 'block';
+    formIn.style.display = 'none';
+  });
+
+  document.getElementById('auth-google-btn')?.addEventListener('click', () => {
+    const u = signInWithSocial('google');
     document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-    showToast(`Đã đăng nhập Google: Xin chào ${user.name}!`);
+    showToast(`Signed in with Google as ${u.name}`);
   });
-
-  document.getElementById('btn-social-facebook')?.addEventListener('click', () => {
-    const user = loginWithSocialProvider('facebook');
+  document.getElementById('auth-facebook-btn')?.addEventListener('click', () => {
+    const u = signInWithSocial('facebook');
     document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-    showToast(`Đã đăng nhập Facebook: Xin chào ${user.name}!`);
+    showToast(`Signed in with Facebook as ${u.name}`);
   });
 
-  document.getElementById('form-signin')?.addEventListener('submit', (e) => {
+  formIn?.addEventListener('submit', (e) => {
     e.preventDefault();
     try {
-      const user = loginWithCredentials({
-        identifier: document.getElementById('signin-identifier').value,
+      const u = signInWithEmail({
+        email: document.getElementById('signin-email').value,
         password: document.getElementById('signin-password').value
       });
       document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-      showToast(`Chào mừng trở lại, ${user.name}!`);
+      showToast(`Welcome back, ${u.name}!`);
     } catch (err) {
       showToast(err.message);
     }
   });
 
-  document.getElementById('form-signup')?.addEventListener('submit', (e) => {
+  formUp?.addEventListener('submit', (e) => {
     e.preventDefault();
     try {
-      const user = registerAccount({
+      const u = signUpWithEmail({
         name: document.getElementById('signup-name').value,
-        method: document.getElementById('signup-method-input').value,
-        contact: document.getElementById('signup-contact').value,
+        email: document.getElementById('signup-email').value,
         password: document.getElementById('signup-password').value
       });
       document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-      showToast(`Đăng ký thành công! Chào mừng ${user.name} đến với CHERIÉ BOX.`);
+      showToast(`Account created! Welcome, ${u.name}.`);
     } catch (err) {
       showToast(err.message);
     }
   });
 
-  // Presenter Demo Mode Widget
-  const demoToggle = document.getElementById('presenter-demo-toggle');
-  const demoPanel = document.getElementById('presenter-demo-panel');
-  demoToggle?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    demoPanel?.classList.toggle('open');
+  // Rating Modal Stars & Submit
+  document.querySelectorAll('[data-rate-star]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.rateStar);
+      document.getElementById('rating-stars-val').value = String(val);
+      document.querySelectorAll('[data-rate-star]').forEach((b) => {
+        b.classList.toggle('lit', Number(b.dataset.rateStar) <= val);
+      });
+    });
   });
 
-  document.getElementById('demo-btn-quick-vip')?.addEventListener('click', () => {
-    const user = loginWithSocialProvider('google');
-    demoPanel?.classList.remove('open');
-    showToast(`👑 Đã chuyển sang tài khoản mẫu ${user.name} (Hạng Vàng VIP)!`);
-  });
-
-  document.getElementById('demo-btn-deliver-latest')?.addEventListener('click', () => {
+  document.getElementById('form-order-rating')?.addEventListener('submit', (e) => {
+    e.preventDefault();
     try {
-      const updated = advanceOrderToDelivered();
-      demoPanel?.classList.remove('open');
-      showToast(`📦 Đơn #${updated.orderId} đã chuyển sang Giao thành công! Bấm chuông 🔔 để nhận lời mời Review giảm 5%.`);
+      const orderId = document.getElementById('rating-order-id').value;
+      const stars = Number(document.getElementById('rating-stars-val').value);
+      const comment = document.getElementById('rating-comment-input').value;
+      submitOrderRating({ orderId, stars, comment });
+      document.getElementById('rating-modal-backdrop')?.classList.remove('open');
+      showToast('Thank you! Your rating has been published to the product page.');
     } catch (err) {
       showToast(err.message);
     }
   });
 
-  document.getElementById('demo-btn-show-qr')?.addEventListener('click', () => {
-    demoPanel?.classList.remove('open');
-    const qrBackdrop = document.getElementById('qr-modal-backdrop');
-    const urlText = window.location.origin + window.location.pathname.replace(/[^/]*$/, 'index.html');
-    document.getElementById('qr-url-display').textContent = urlText;
-    document.getElementById('qr-svg-box').innerHTML = renderStylizedQrBadge(urlText);
-    qrBackdrop?.classList.add('open');
+  // Return Modal Submit (2 Options + Photo/Video)
+  document.getElementById('form-order-return')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    try {
+      const orderId = document.getElementById('return-order-id').value;
+      const reason = document.getElementById('return-reason-select').value;
+      const fileInput = document.getElementById('return-media-input');
+      const hasFile = Boolean(fileInput?.files && fileInput.files.length > 0);
+      const fileName = hasFile ? fileInput.files[0].name : '';
+      const rec = submitOrderReturn({
+        orderId,
+        reason,
+        mediaAttached: hasFile,
+        mediaName: fileName
+      });
+      document.getElementById('return-modal-backdrop')?.classList.remove('open');
+      showToast(`Return request #${rec.returnId} submitted! Our team will verify your evidence shortly.`);
+    } catch (err) {
+      showToast(err.message);
+    }
   });
-
-  document.getElementById('demo-btn-reset')?.addEventListener('click', () => {
-    resetDemoState();
-    demoPanel?.classList.remove('open');
-    showToast('🔄 Đã khôi phục dữ liệu mẫu về trạng thái ban đầu!');
-    setTimeout(() => window.location.reload(), 500);
-  });
-}
-
-function closeAllHeaderDropdowns(except = '') {
-  if (except !== 'auth-choice') document.getElementById('header-auth-choice-popover')?.classList.remove('open');
-  if (except !== 'account') document.getElementById('header-account-dropdown')?.classList.remove('open');
-  if (except !== 'noti') document.getElementById('header-noti-panel')?.classList.remove('open');
-  document.getElementById('global-search-suggestions')?.classList.remove('open');
-}
-
-function renderStylizedQrBadge(url) {
-  // Deterministic visual QR matrix + official API image fallback when online
-  const encoded = encodeURIComponent(url);
-  return `
-    <div style="padding:1rem; background:#fff; border:2px solid var(--border-subtle); border-radius:var(--radius-md); display:inline-block;">
-      <img
-        src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encoded}"
-        alt="QR Code truy cập CHERIÉ BOX"
-        width="190"
-        height="190"
-        style="margin:0 auto;"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
-      />
-      <div style="display:none; width:190px; height:190px; place-items:center; background:var(--bg-sand); font-size:var(--text-xs); padding:1rem;">
-        Mở link bên dưới để truy cập trực tiếp trên trình duyệt
-      </div>
-    </div>
-  `;
 }
