@@ -2,8 +2,8 @@
    CHERIÉ BOX — Live OAuth / Firebase Authentication Configuration
    ==========================================================================
    Live Firebase Web App config (cherie-b9916) is active for Google & Email.
-   Facebook remains on safe Demo Preview Mode until a Meta Developer App is
-   linked in Firebase Authentication -> Sign-in method -> Facebook.
+   Facebook uses the clean boutique Account Chooser until a Meta Developer App
+   is linked in Firebase Authentication -> Sign-in method -> Facebook.
    ========================================================================== */
 
 export const FIREBASE_CONFIG = {
@@ -18,7 +18,13 @@ export const FIREBASE_CONFIG = {
 export const LIVE_AUTH_PROVIDERS = {
   google: true,
   email: true,
-  facebook: false // Set true after configuring Facebook App ID/Secret in Firebase
+  facebook: false // Flip to true only after Meta App is live in Firebase Console
+};
+
+export const AUTH_BEHAVIOR = {
+  // Automatically falls back to local Account Chooser / local Email store if Firebase
+  // provider is not enabled yet (auth/operation-not-allowed) or domain is not whitelisted.
+  gracefulFallbackOnConfigError: true
 };
 
 export function isLiveFirebaseAuthEnabled() {

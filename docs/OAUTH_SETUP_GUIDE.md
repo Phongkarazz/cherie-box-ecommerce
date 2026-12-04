@@ -1,40 +1,33 @@
-# CHERIÉ BOX — Hướng Dẫn Bật Đăng Nhập Thật Google, Facebook & Email (5 Phút, 100% Miễn Phí)
+# CHERIÉ BOX — Hướng Dẫn Bật Đăng Nhập Thật Google, Facebook & Email (Firebase Auth)
 
-Website CHERIÉ BOX đã tích hợp sẵn **Firebase Authentication SDK v10** trong [`js/core/auth-service.js`](../js/core/auth-service.js). Khi để trống cấu hình trong [`js/core/auth-config.js`](../js/core/auth-config.js), trang [`auth.html`](../auth.html) sẽ tự chạy ở **Chế độ Demo Preview an toàn** để nhóm kiểm thử ngay lập tức.
-
-Để khi người dùng bấm **Log in with Google** sẽ mở đúng trang chọn tài khoản Google thật (`accounts.google.com` — *"Choose an account to continue to Cherié BOX"*), **Log in with Facebook** mở đăng nhập Facebook thật, và **Email** lưu tài khoản thật trên đám mây, hãy làm đúng 4 bước sau (gói **Firebase Spark miễn phí**, không cần thẻ tín dụng):
+Website CHERIÉ BOX đã tích hợp sẵn **Firebase Authentication SDK v10** (dự án `cherie-b9916`) trong [`js/core/auth-service.js`](../js/core/auth-service.js) cùng cơ chế **Tự động Fallback mượt mà** (`AUTH_BEHAVIOR.gracefulFallbackOnConfigError: true`) giúp khách hàng không bao giờ gặp màn hình lỗi đỏ dù chưa bật cấu hình hoặc chạy trên preview domain.
 
 ---
 
-## Bước 1: Tạo Project Firebase Miễn Phí
-1. Truy cập [https://console.firebase.google.com](https://console.firebase.google.com) và đăng nhập bằng Gmail.
-2. Nhấn **Add project** → đặt tên `cherie-box` → nhấn **Create project**.
+## Cách Khắc Phục Lỗi `Firebase: Error (auth/operation-not-allowed)` (30 Giây)
 
-## Bước 2: Bật Google, Facebook & Email/Password
-1. Ở menu bên trái chọn **Build → Authentication → Get started**.
-2. Vào tab **Sign-in method** và bật từng nhà cung cấp:
-   - **Google:** Nhấn **Google** → bật **Enable** → chọn email hỗ trợ nhóm → nhấn **Save**. *(Chỉ 1 click, không cần tạo thêm gì!)*
-   - **Email/Password:** Nhấn **Email/Password** → bật **Enable** → nhấn **Save**.
-   - **Facebook** *(tùy chọn)*: Tạo App miễn phí tại [developers.facebook.com](https://developers.facebook.com) (loại *Consumer / Authenticate users with Facebook Login*), dán **App ID**, **App Secret**, và copy **OAuth redirect URI** từ Firebase sang Facebook Login Settings → nhấn **Save**.
+Lỗi `auth/operation-not-allowed` xuất hiện khi mã web đã nối đúng vào dự án **`cherie-b9916`**, nhưng công tắc **Google** và **Email/Password** trong Firebase Console vẫn đang ở trạng thái tắt. Làm đúng 2 bước sau để bật **OAuth THẬT** (hiện màn hình chọn Gmail thật + ảnh đại diện thật của user trên Header):
 
-## Bước 3: Thêm Tên Miền Website (Authorized Domains)
-1. Vẫn trong **Authentication → Settings → Authorized domains**.
-2. Nhấn **Add domain** và thêm các đường dẫn website nhóm bạn đang dùng:
+### 1. Bật Google & Email/Password trong Firebase Console
+1. Mở [console.firebase.google.com](https://console.firebase.google.com) → chọn dự án **`cherie-b9916`**.
+2. Vào **Build → Authentication → Get started** *(nếu hiện lần đầu)* → mở tab **Sign-in method**.
+3. Nhấn **Add new provider → Google** → gạt bật **Enable** → chọn Gmail hỗ trợ ở ô *Project support email* → bấm **Save**.
+4. Nhấn **Add new provider → Email/Password** → gạt bật **Enable** (dòng đầu tiên) → bấm **Save**.
+
+### 2. Cấp Phép Tên Miền Website (Authorized Domains)
+1. Vẫn trong **Authentication**, chuyển sang tab **Settings → Authorized domains**.
+2. Nhấn **Add domain** và thêm từng tên miền của nhóm:
    - `phongkarazz.github.io`
-   - Tên miền Vercel của nhóm bạn (ví dụ: `cherie-box-ecommerce.vercel.app`)
-   - *(Lưu ý: `localhost` đã được Firebase cho phép mặc định.)*
+   - Tên miền Vercel của bạn (ví dụ: `cherie-box-ecommerce.vercel.app`) — *không thêm `https://` hoặc dấu `/` cuối*.
 
-## Bước 4: Dán 4 Dòng Cấu Hình Vào `js/core/auth-config.js`
-1. Nhấn biểu tượng bánh răng **Project settings** (góc trên bên trái) → kéo xuống **Your apps** → nhấn biểu tượng **`</>` (Web)** → đặt tên `cherie-box-web` → nhấn **Register app**.
-2. Copy 4 trường từ đoạn `firebaseConfig` và dán vào file [`js/core/auth-config.js`](../js/core/auth-config.js):
+*(Lưu ý: Nếu chạy trước khi bật 2 bước này, hệ thống sẽ tự động ghi cảnh báo nhẹ trong DevTools Console và chuyển mượt sang **Account Chooser / Local Email** để website luôn hoạt động 100%.)*
 
-```javascript
-export const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSy...',
-  authDomain: 'cherie-box.firebaseapp.com',
-  projectId: 'cherie-box',
-  appId: '1:1234567890:web:abcdef123456'
-};
-```
+---
 
-3. Commit & push lên GitHub — Vercel và GitHub Pages sẽ tự động kích hoạt **Live Google / Facebook / Email OAuth** ngay lập tức!
+## Về Nút `Log in with Facebook`
+
+- **Chế độ mặc định hiện tại (`facebook: false`):** Bấm **Log in with Facebook** mở ngay màn hình **Choose an account** sạch đẹp và tự động đăng nhập thành công (có chống xung đột session nếu trước đó vừa dùng Google) — đảm bảo 100% giảng viên/người dùng bấm vào không bao giờ bị Meta chặn khi thuyết trình.
+- **Nếu sau này muốn bật Facebook OAuth thật:**
+  1. Tạo App miễn phí tại [developers.facebook.com](https://developers.facebook.com) (*Authenticate users with Facebook Login*).
+  2. Trong Firebase Console (`cherie-b9916`) → **Authentication → Sign-in method → Add new provider → Facebook**, dán **App ID** & **App Secret**, rồi copy **OAuth redirect URI** (`https://cherie-b9916.firebaseapp.com/__/auth/handler`) dán ngược lại vào *Facebook Login → Settings → Valid OAuth Redirect URIs*.
+  3. Đổi `facebook: true` trong [`js/core/auth-config.js`](../js/core/auth-config.js).

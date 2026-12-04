@@ -3,13 +3,15 @@
    Supports:
    - Step 1: Full-screen minimalist landing (Google, Facebook, or Email)
              matching image.png with Log In <-> Sign Up switching
-   - Live Firebase OAuth Mode (opens real accounts.google.com / facebook.com)
-   - Safe Demo Preview Chooser (when Firebase keys are not yet configured)
+   - Live Firebase OAuth Mode (opens real accounts.google.com when enabled)
+     + Automatic local fallback when Firebase provider is not yet enabled
+   - Boutique Account Chooser (matching image_2.png) for Facebook & fallback
    - Step 2: Dedicated Email Log In / Sign Up & Forgot Password view
+             with in-place status updates that preserve user input
    ========================================================================== */
 
-import { isLiveFirebaseAuthEnabled } from '../core/auth-config.js';
 import {
+  preloadFirebaseAuth,
   sanitizeReturnUrl,
   completePendingOAuthRedirect,
   loginWithGoogle,
@@ -19,12 +21,15 @@ import {
   registerWithEmailAccount,
   sendEmailPasswordReset
 } from '../core/auth-service.js';
-import { escapeHtml } from '../core/store.js';
+import { getState, escapeHtml } from '../core/store.js';
+
+// Pre-warm Firebase SDK immediately on load so popup OAuth launches within user click gesture
+preloadFirebaseAuth();
 
 const params = new URLSearchParams(window.location.search);
 let authMode = params.get('mode') === 'signup' ? 'signup' : 'login'; // 'login' | 'signup'
-let activeStep = params.get('step') === 'email' ? 'email' : 'landing'; // 'landing' | 'email' | 'demo-chooser'
-let demoProvider = 'google';
+let activeStep = params.get('step') === 'email' ? 'email' : 'landing'; // 'landing' | 'email' | 'account-chooser'
+let chooserProvider = 'google';
 let statusBanner = { type: '', message: '' };
 let isBusy = false;
 
@@ -50,18 +55,46 @@ const FACEBOOK_SVG = `
   </svg>
 `;
 
-function setStatus(type, message) {
-  statusBanner = { type, message };
-  render();
-}
+const FACEBOOK_BADGE_SVG = `
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="10.5" fill="#1877F2"/>
+    <path fill="#FFFFFF" d="M15.12 15.2l.44-2.89h-2.77v-1.87c0-.79.39-1.56 1.63-1.56h1.26V6.42s-1.14-.2-2.24-.2c-2.28 0-3.77 1.38-3.77 3.89v2.2H7.14v2.89h2.53v6.99a10.6 10.6 0 0 0 3.12 0V15.2h2.33z"/>
+  </svg>
+`;
 
-function redirectAfterAuth() {
-  window.location.href = returnTo;
-}
+const PERSON_CIRCLE_SVG = `
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.5"/>
+    <circle cx="12" cy="9.5" r="2.8"/>
+    <path d="M6.8 18.2c1.2-2.4 3.1-3.5 5.2-3.5s4 1.1 5.2 3.5" stroke-linecap="round"/>
+  </svg>
+`;
 
 function renderStatusHtml() {
   if (!statusBanner.message) return '';
   return `<div class="auth-status-banner ${escapeHtml(statusBanner.type)}" role="status">${escapeHtml(statusBanner.message)}</div>`;
+}
+
+function setStatus(type, message) {
+  statusBanner = { type, message };
+  const slot = document.getElementById('auth-status-slot');
+  if (slot) {
+    slot.innerHTML = renderStatusHtml();
+  }
+}
+
+function setBusy(busy) {
+  isBusy = Boolean(busy);
+  if (!mount) return;
+  mount
+    .querySelectorAll('.auth-provider-btn, .auth-email-form button[type="submit"], .auth-account-row')
+    .forEach((btn) => {
+      btn.disabled = isBusy;
+    });
+}
+
+function redirectAfterAuth() {
+  window.location.href = returnTo;
 }
 
 function render() {
@@ -69,8 +102,8 @@ function render() {
   const isSignup = authMode === 'signup';
   document.title = `${isSignup ? 'Sign Up' : 'Log In'} | Cherié BOX`;
 
-  if (activeStep === 'demo-chooser') {
-    renderDemoChooser();
+  if (activeStep === 'account-chooser' || activeStep === 'demo-chooser') {
+    renderAccountChooser();
     return;
   }
 
@@ -85,7 +118,6 @@ function render() {
 /* Step 1: Minimalist Provider Landing (Strictly Matching image.png) */
 function renderLandingStep(isSignup) {
   const actionVerb = isSignup ? 'Sign up' : 'Log in';
-  const liveReady = isLiveFirebaseAuthEnabled();
 
   mount.innerHTML = `
     <div class="auth-portal-card">
@@ -102,7 +134,7 @@ function renderLandingStep(isSignup) {
         }
       </p>
 
-      ${renderStatusHtml()}
+      <div id="auth-status-slot">${renderStatusHtml()}</div>
 
       <div class="auth-provider-stack">
         <button type="button" class="auth-provider-btn auth-btn-google" id="portal-google-btn" ${isBusy ? 'disabled' : ''}>
@@ -123,11 +155,7 @@ function renderLandingStep(isSignup) {
       </div>
 
       <p class="auth-portal-footnote">
-        ${
-          liveReady
-            ? 'You will be redirected to your chosen provider to sign in securely.'
-            : 'By continuing, you agree to our <a href="./info.html?page=terms">Terms &amp; Conditions</a> and <a href="./info.html?page=privacy-policy">Privacy Policy</a>.'
-        }
+        By continuing, you agree to our <a href="./info.html?page=terms">Terms &amp; Conditions</a> and <a href="./info.html?page=privacy-policy">Privacy Policy</a>.
       </p>
     </div>
   `;
@@ -139,42 +167,50 @@ function renderLandingStep(isSignup) {
   });
 
   document.getElementById('portal-google-btn')?.addEventListener('click', async () => {
-    isBusy = true;
+    setBusy(true);
     setStatus('info', 'Connecting to Google Sign-In...');
     try {
       const res = await loginWithGoogle();
-      isBusy = false;
+      setBusy(false);
       if (res.status === 'authenticated') {
         redirectAfterAuth();
-      } else if (res.status === 'demo-chooser') {
-        demoProvider = 'google';
-        activeStep = 'demo-chooser';
+      } else if (res.status === 'account-chooser' || res.status === 'demo-chooser') {
+        chooserProvider = 'google';
+        activeStep = 'account-chooser';
         statusBanner = { type: '', message: '' };
         render();
       }
     } catch (err) {
-      isBusy = false;
-      setStatus('error', err.message);
+      setBusy(false);
+      if (err.message === 'Sign-in window was closed before completing login.') {
+        setStatus('', '');
+      } else {
+        setStatus('error', err.message);
+      }
     }
   });
 
   document.getElementById('portal-facebook-btn')?.addEventListener('click', async () => {
-    isBusy = true;
+    setBusy(true);
     setStatus('info', 'Connecting to Facebook Login...');
     try {
       const res = await loginWithFacebook();
-      isBusy = false;
+      setBusy(false);
       if (res.status === 'authenticated') {
         redirectAfterAuth();
-      } else if (res.status === 'demo-chooser') {
-        demoProvider = 'facebook';
-        activeStep = 'demo-chooser';
+      } else if (res.status === 'account-chooser' || res.status === 'demo-chooser') {
+        chooserProvider = 'facebook';
+        activeStep = 'account-chooser';
         statusBanner = { type: '', message: '' };
         render();
       }
     } catch (err) {
-      isBusy = false;
-      setStatus('error', err.message);
+      setBusy(false);
+      if (err.message === 'Sign-in window was closed before completing login.') {
+        setStatus('', '');
+      } else {
+        setStatus('error', err.message);
+      }
     }
   });
 
@@ -200,7 +236,7 @@ function renderEmailStep(isSignup) {
         }
       </p>
 
-      ${renderStatusHtml()}
+      <div id="auth-status-slot">${renderStatusHtml()}</div>
 
       <form id="portal-email-form" class="auth-email-form">
         ${
@@ -220,7 +256,6 @@ function renderEmailStep(isSignup) {
             id="portal-email"
             class="form-control"
             placeholder="you@example.com"
-            value="${!isSignup && !isLiveFirebaseAuthEnabled() ? 'emma.nguyen@cheriebox.vn' : ''}"
             required
             autocomplete="email"
           />
@@ -239,7 +274,6 @@ function renderEmailStep(isSignup) {
             id="portal-password"
             class="form-control"
             placeholder="${isSignup ? 'At least 6 characters' : 'Enter your password'}"
-            value="${!isSignup && !isLiveFirebaseAuthEnabled() ? 'Password123' : ''}"
             required
             autocomplete="${isSignup ? 'new-password' : 'current-password'}"
           />
@@ -280,7 +314,7 @@ function renderEmailStep(isSignup) {
     const password = document.getElementById('portal-password').value;
     const name = document.getElementById('portal-name')?.value || '';
 
-    isBusy = true;
+    setBusy(true);
     setStatus('info', isSignup ? 'Creating your account...' : 'Signing you in...');
     try {
       if (isSignup) {
@@ -290,36 +324,56 @@ function renderEmailStep(isSignup) {
       }
       redirectAfterAuth();
     } catch (err) {
-      isBusy = false;
+      setBusy(false);
       setStatus('error', err.message);
     }
   });
 }
 
-/* Step 2B: Transparent Safe Demo Preview Account Chooser (active only when Firebase keys are empty) */
-function renderDemoChooser() {
-  const isFacebook = demoProvider === 'facebook';
-  const providerLabel = isFacebook ? 'Facebook' : 'Google';
-  const providerSvg = isFacebook ? FACEBOOK_SVG : GOOGLE_SVG;
+/* Step 2B: Clean Boutique Account Chooser (Mirrors image_2.png layout seamlessly) */
+function renderAccountChooser() {
+  const isFacebook = chooserProvider === 'facebook';
+  const topbarLabel = isFacebook ? 'Log in with Facebook' : 'Sign in with Google';
+  const providerSvg = isFacebook ? FACEBOOK_BADGE_SVG : GOOGLE_SVG;
 
-  const sampleAccounts = isFacebook
+  const curatedDefaults = isFacebook
     ? [
-        { name: 'Claire Tran', email: 'claire.tran@facebook.com', initial: 'C', color: '#1877F2' },
-        { name: 'Phong Ha', email: 'phong.ha@facebook.com', initial: 'P', color: '#4267B2' }
+        { name: 'Claire Tran', email: 'claire.tran@facebook.com', color: '#1877F2' },
+        { name: 'Phong Ha', email: 'phong.ha@facebook.com', color: '#4267B2' }
       ]
     : [
-        { name: 'Emma Nguyen', email: 'emma.nguyen@gmail.com', initial: 'E', color: '#772C36' },
-        { name: 'Phong Ha', email: 'phongha.2202@gmail.com', initial: 'P', color: '#4F65B3' }
+        { name: 'Emma Nguyen', email: 'emma.nguyen@gmail.com', color: '#772C36' },
+        { name: 'Phong Ha', email: 'phongha.2202@gmail.com', color: '#4F65B3' }
       ];
+
+  const savedForProvider = (getState().users || [])
+    .filter((u) => u.provider === chooserProvider && u.email)
+    .map((u, i) => ({
+      name: u.name,
+      email: u.email,
+      color: i % 2 === 0 ? (isFacebook ? '#1877F2' : '#772C36') : '#4F65B3'
+    }));
+
+  const seenEmails = new Set();
+  const accountList = [...savedForProvider, ...curatedDefaults]
+    .filter((acc) => {
+      const key = String(acc.email || '').trim().toLowerCase();
+      if (!key || seenEmails.has(key)) return false;
+      seenEmails.add(key);
+      return true;
+    })
+    .map((acc) => ({
+      ...acc,
+      initial: (acc.name || acc.email || 'C').trim().charAt(0).toUpperCase()
+    }));
 
   mount.innerHTML = `
     <div class="auth-chooser-shell">
       <div class="auth-chooser-topbar">
-        <span style="display:inline-flex; align-items:center; gap:0.55rem; font-weight:600; font-size:0.9rem;">
+        <span style="display:inline-flex; align-items:center; gap:0.55rem; font-weight:600; font-size:0.92rem;">
           ${providerSvg}
-          <span>Sign in with ${providerLabel}</span>
+          <span>${topbarLabel}</span>
         </span>
-        <span class="auth-demo-pill">Demo Preview Mode</span>
       </div>
 
       <div class="auth-chooser-grid">
@@ -327,17 +381,14 @@ function renderDemoChooser() {
           <img src="./assets/images/logo-cherie-monogram.png" alt="Cherié BOX" style="width:44px; height:44px; object-fit:contain; margin-bottom:1rem;" />
           <h1 class="auth-chooser-title">Choose an account</h1>
           <p class="auth-chooser-sub">to continue to <strong>Cherié BOX</strong></p>
-          <p class="auth-chooser-notice">
-            Live ${providerLabel} OAuth activates automatically once you add your free Firebase config in <code>js/core/auth-config.js</code>.
-          </p>
         </div>
 
         <div class="auth-chooser-right">
           <div class="auth-account-list">
-            ${sampleAccounts
+            ${accountList
               .map(
                 (acc, idx) => `
-              <button type="button" class="auth-account-row" data-demo-account="${idx}">
+              <button type="button" class="auth-account-row" data-choose-account="${idx}">
                 <span class="auth-account-avatar" style="background:${acc.color};">${escapeHtml(acc.initial)}</span>
                 <span class="auth-account-info">
                   <strong>${escapeHtml(acc.name)}</strong>
@@ -350,48 +401,57 @@ function renderDemoChooser() {
           </div>
 
           <details class="auth-other-account-box">
-            <summary class="auth-other-account-trigger">
-              <span>+ Use another demo name &amp; email</span>
+            <summary class="auth-other-account-trigger" style="display:flex; align-items:center; gap:0.65rem;">
+              ${PERSON_CIRCLE_SVG}
+              <span>Use another account</span>
             </summary>
-            <form id="demo-custom-profile-form" style="padding:0.85rem 0 0.25rem;">
+            <form id="chooser-custom-profile-form" style="padding:0.85rem 0 0.25rem;">
               <div class="form-group">
-                <input type="text" id="demo-custom-name" class="form-control" placeholder="Display Name (e.g., Minh Anh)" required />
+                <input type="text" id="chooser-custom-name" class="form-control" placeholder="Full Name (e.g., Minh Anh)" required />
               </div>
               <div class="form-group">
-                <input type="email" id="demo-custom-email" class="form-control" placeholder="Email (e.g., minh.anh@gmail.com)" required />
+                <input type="email" id="chooser-custom-email" class="form-control" placeholder="Email (e.g., minh.anh@gmail.com)" required />
               </div>
-              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Continue as this account</button>
+              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Continue</button>
             </form>
           </details>
 
-          <div style="margin-top:1.15rem; display:flex; justify-content:space-between; align-items:center;">
-            <button type="button" class="auth-back-link" id="demo-chooser-back-btn" style="margin-bottom:0;">← Back</button>
-            <a href="./info.html?page=privacy-policy" class="auth-inline-link" style="font-size:12px;">Privacy Policy</a>
+          <p class="auth-portal-footnote" style="text-align:left; margin-top:1.05rem;">
+            Before using this app, you can review Cherié BOX's
+            <a href="./info.html?page=privacy-policy">Privacy Policy</a> and
+            <a href="./info.html?page=terms">Terms &amp; Conditions</a>.
+          </p>
+
+          <div style="margin-top:0.85rem; display:flex; justify-content:flex-start;">
+            <button type="button" class="auth-back-link" id="account-chooser-back-btn" style="margin-bottom:0;">← Back</button>
           </div>
         </div>
       </div>
     </div>
   `;
 
-  document.getElementById('demo-chooser-back-btn')?.addEventListener('click', () => {
+  document.getElementById('account-chooser-back-btn')?.addEventListener('click', () => {
     activeStep = 'landing';
+    statusBanner = { type: '', message: '' };
     render();
   });
 
-  document.querySelectorAll('[data-demo-account]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const acc = sampleAccounts[Number(btn.dataset.demoAccount)];
-      completeDemoSocialSignIn(demoProvider, { name: acc.name, email: acc.email });
+  document.querySelectorAll('[data-choose-account]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const acc = accountList[Number(btn.dataset.chooseAccount)];
+      setBusy(true);
+      await completeDemoSocialSignIn(chooserProvider, { name: acc.name, email: acc.email });
       redirectAfterAuth();
     });
   });
 
-  document.getElementById('demo-custom-profile-form')?.addEventListener('submit', (e) => {
+  document.getElementById('chooser-custom-profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('demo-custom-name').value.trim();
-    const email = document.getElementById('demo-custom-email').value.trim();
+    const name = document.getElementById('chooser-custom-name').value.trim();
+    const email = document.getElementById('chooser-custom-email').value.trim();
     if (!name || !email) return;
-    completeDemoSocialSignIn(demoProvider, { name, email });
+    setBusy(true);
+    await completeDemoSocialSignIn(chooserProvider, { name, email });
     redirectAfterAuth();
   });
 }

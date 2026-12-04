@@ -338,9 +338,10 @@ function syncHeaderAndCartState() {
           : state.currentUser.provider === 'facebook'
           ? 'Facebook Account'
           : 'Email Account';
+      const silhouetteSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>`;
       const avatarContent = state.currentUser.photoURL
-        ? `<img src="${escapeHtml(state.currentUser.photoURL)}" alt="${escapeHtml(state.currentUser.name)}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" referrerpolicy="no-referrer" />`
-        : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>`;
+        ? `<img id="header-user-avatar-img" src="${escapeHtml(state.currentUser.photoURL)}" alt="${escapeHtml(state.currentUser.name)}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" referrerpolicy="no-referrer" />`
+        : silhouetteSvg;
       authSlot.innerHTML = `
         <button type="button" class="header-icon-btn user-avatar-icon-btn" id="header-user-menu-btn" title="${escapeHtml(state.currentUser.name)} (${providerLabel})" aria-label="Account menu" style="${state.currentUser.photoURL ? 'padding:0; overflow:hidden;' : ''}">
           ${avatarContent}
@@ -356,6 +357,16 @@ function syncHeaderAndCartState() {
           <button type="button" class="user-dropdown-link danger" id="header-signout-btn">Sign Out</button>
         </div>
       `;
+      const avatarImg = document.getElementById('header-user-avatar-img');
+      if (avatarImg) {
+        avatarImg.addEventListener('error', () => {
+          const btn = document.getElementById('header-user-menu-btn');
+          if (btn) {
+            btn.removeAttribute('style');
+            btn.innerHTML = silhouetteSvg;
+          }
+        });
+      }
     }
   }
 

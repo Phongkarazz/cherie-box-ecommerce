@@ -69,6 +69,32 @@ const gUser = store.signInWithSocial('google');
 assert.equal(gUser.provider, 'google');
 assert.ok(store.getState().currentUser, 'Signed in user transitions header to User Icon');
 
+assert.equal(
+  authService.isFallbackEligibleFirebaseError({ code: 'auth/operation-not-allowed' }),
+  true,
+  'auth/operation-not-allowed must trigger smooth fallback'
+);
+assert.equal(
+  authService.isFallbackEligibleFirebaseError({ code: 'auth/unauthorized-domain' }),
+  true,
+  'auth/unauthorized-domain must trigger smooth fallback'
+);
+assert.equal(
+  authService.isFallbackEligibleFirebaseError({ code: 'auth/wrong-password' }),
+  false,
+  'auth/wrong-password must NOT silently fallback'
+);
+const fbFlow = await authService.loginWithFacebook();
+assert.equal(fbFlow.status, 'account-chooser');
+assert.equal(fbFlow.provider, 'facebook');
+assert.equal(fbFlow.fallback, false);
+const completedFb = await authService.completeDemoSocialSignIn('facebook', {
+  name: 'Claire Tran',
+  email: 'claire.tran@facebook.com'
+});
+assert.equal(completedFb.provider, 'facebook');
+assert.equal(store.getState().currentUser.email, 'claire.tran@facebook.com');
+
 // Reject 5 items in Petite box
 assert.throws(() => {
   store.addCustomStudioBoxToCart({
