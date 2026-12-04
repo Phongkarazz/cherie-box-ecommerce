@@ -627,20 +627,23 @@ ul, ol {
 
 .product-card-img-wrap {
   position: relative;
-  aspect-ratio: 1 / 1;
-  background: var(--bg-sand);
+  aspect-ratio: 4 / 3;
+  background: #F6F1EA;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .product-card-img-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 480ms var(--ease-out);
 }
 
 .product-card:hover .product-card-img-wrap img {
-  transform: scale(1.04);
+  transform: scale(1.025);
 }
 
 .product-card-badge-slot {

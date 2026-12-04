@@ -30,13 +30,22 @@ const catalog = await import('../js/data/catalog.js');
 const store = await import('../js/core/store.js');
 const authService = await import('../js/core/auth-service.js');
 const bot = await import('../js/core/chatbot-engine.js');
+const studio3d = await import('../js/components/gift-box-3d.js');
 
-console.log('▶ Running CHERIÉ BOX V2.4 Unit Tests...');
+console.log('▶ Running CHERIÉ BOX V2.5 Unit Tests...');
 
-// 1. Single Source of Truth Catalog Counts & Physical Asset Verification
+// 1. Single Source of Truth Catalog Counts, Physical Assets & 3D Studio Specs
 assert.equal(catalog.READY_MADE_SKUS.length, 24, 'Must have exact 24 Ready-Made SKUs (12 designs × Petite/Grand)');
 assert.equal(catalog.EVERYDAY_PICKS.length, 15, 'Must have exact 15 Everyday Picks');
 assert.equal(catalog.SEASONAL_PICKS.length, 12, 'Must have exact 12 Christmas Seasonal Picks');
+assert.ok(
+  studio3d.BOX_3D_DIMENSIONS.grand.width > studio3d.BOX_3D_DIMENSIONS.petite.width * 1.4 &&
+    studio3d.BOX_3D_DIMENSIONS.grand.depth > studio3d.BOX_3D_DIMENSIONS.petite.depth * 1.25,
+  '3D Grand box must be substantially larger than 3D Petite box'
+);
+for (const item of catalog.ALL_STUDIO_ITEMS) {
+  assert.ok(studio3d.STUDIO_ITEM_3D_SPECS[item.id], `Missing 3D geometry spec for Studio item: ${item.id}`);
+}
 
 // Verify Petite (1-4 items) vs Grand (5-8 items) counts & every image/lid path exists on disk
 for (const sku of catalog.READY_MADE_SKUS) {

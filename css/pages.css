@@ -344,15 +344,18 @@
 
 .occasion-card-media {
   width: 100%;
-  aspect-ratio: 4 / 4.2;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: var(--bg-sand);
+  background: #F6F1EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .occasion-card-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .occasion-card-body {
@@ -541,8 +544,8 @@
 
 .dual-stage-viewport {
   position: relative;
-  aspect-ratio: 1 / 1;
-  background: var(--bg-sand);
+  aspect-ratio: 4 / 3;
+  background: #F6F1EA;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -552,7 +555,7 @@
 .dual-stage-viewport img.stage-photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .stage-slider-controls {
@@ -578,7 +581,7 @@
 
 .stage-dot.active { background: var(--brand-primary); }
 
-/* Color-Matched Real Blank Box Lid Photo + Live Engraved Recipient Name */
+/* Color-Matched Real Blank Box Lid Photo + Live Cindy Chen (Allison) Foil Engraving */
 .lid-photo-stage {
   position: relative;
   width: 100%;
@@ -587,64 +590,65 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--bg-sand);
+  background: #F6F1EA;
 }
 
 .lid-stage-photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
 .lid-photo-engraving-overlay {
   position: absolute;
-  inset: 22% 16% 18% 16%;
+  inset: 20% 20% 20% 20%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   pointer-events: none;
-  padding: 0.75rem;
+  padding: 0.5rem;
 }
 
 .lid-engraved-live-name {
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.8vw, 2.25rem);
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 0.03em;
-  line-height: 1.2;
+  font-family: var(--font-engraving);
+  font-size: clamp(2.55rem, 4.5vw, 3.85rem);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  line-height: 1.08;
   max-width: 100%;
   word-break: break-word;
+  transform: rotate(-6deg);
   transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 .lid-engraved-live-name.is-placeholder {
-  opacity: 0.66;
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  opacity: 0.62;
+  font-size: clamp(2.05rem, 3.4vw, 2.85rem);
 }
 
 .lid-photo-stage.tone-gold .lid-engraved-live-name {
-  color: #F3DC9E;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.42), 0 0 1px rgba(255, 240, 195, 0.7);
+  color: #F5DF9F;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 244, 204, 0.85);
 }
 
 .lid-photo-stage.tone-burgundy .lid-engraved-live-name {
-  color: #6E2331;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
+  color: #AE7920;
+  text-shadow: 0 1px 1px rgba(255, 251, 238, 0.85), 0 2px 6px rgba(105, 68, 12, 0.16);
 }
 
 .lid-photo-caption {
   position: absolute;
-  bottom: 0.85rem;
+  bottom: 0.65rem;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(251, 247, 242, 0.92);
   color: var(--text-primary);
   font-size: 11px;
   font-weight: 600;
-  padding: 0.3rem 0.85rem;
+  padding: 0.28rem 0.8rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   white-space: nowrap;
@@ -653,7 +657,7 @@
   text-overflow: ellipsis;
 }
 
-/* Signature Fixed Ivory Box & Burgundy Ribbon Lid Mockup (Gift Studio) */
+/* Signature Fixed Ivory Box & Burgundy Ribbon Lid Mockup (Fallback) */
 .signature-lid-canvas {
   width: 82%;
   height: 82%;
@@ -705,12 +709,14 @@
 }
 
 .lid-engraved-name {
-  margin-top: 0.45rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
-  font-weight: 700;
-  font-style: italic;
-  color: var(--brand-gold);
+  margin-top: 0.35rem;
+  font-family: var(--font-engraving);
+  font-size: clamp(2.25rem, 3.8vw, 3.2rem);
+  font-weight: 400;
+  font-style: normal;
+  color: #B68023;
+  line-height: 1.08;
+  transform: rotate(-5deg);
   word-break: break-word;
 }
 
@@ -963,7 +969,7 @@
   font-weight: 700;
 }
 
-/* Right 'Your Gift Box' Panel — Scrolls Naturally Together With Select Items */
+/* Right 'Your Gift Box' Panel — Interactive 3D Stage & Natural Synced Scroll */
 .your-gift-box-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -971,6 +977,153 @@
   padding: 1.25rem;
   position: static;
   margin-bottom: 1.5rem;
+}
+
+.studio-3d-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.35;
+  min-height: 315px;
+  background: radial-gradient(circle at 50% 42%, #FCF9F4 0%, #F1EAE0 100%);
+  overflow: hidden;
+  user-select: none;
+}
+
+.studio-3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.studio-3d-canvas-host:active {
+  cursor: grabbing;
+}
+
+.studio-3d-canvas-host canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+.studio-3d-hud-top {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  right: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.studio-3d-badge-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  background: rgba(255, 252, 248, 0.9);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.68rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.studio-3d-hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: auto;
+}
+
+.studio-3d-chip-btn {
+  background: rgba(255, 252, 248, 0.94);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 0.26rem 0.68rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+  transition: all var(--transition-fast);
+}
+
+.studio-3d-chip-btn:hover,
+.studio-3d-chip-btn.active {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.studio-3d-hud-bottom {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 252, 248, 0.9);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.22rem 0.78rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.studio-selected-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.studio-selected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.5rem 0.2rem 0.25rem;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.studio-selected-pill img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.studio-selected-pill button {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-sand-deep);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.studio-selected-pill button:hover {
+  background: var(--brand-primary);
+  color: #fff;
 }
 
 .open-box-interior-tray {

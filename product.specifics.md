@@ -62,10 +62,10 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
   - Semantic Success / Delivery Accent: `#436A52` (Botanical Sage)
   - Primary Ink / Footer Surface: `#2C1E1A` (Warm Espresso)
 - **Typography:**
-  - Editorial Headings & Lid Engraving: `Cormorant Garamond` (Serif)
-  - Handwritten Card Preview: `Dancing Script` (Script)
+  - Editorial Headings: `Cormorant Garamond` (Serif)
+  - Signature Box Lid Foil Engraving (`Cindy Chen` Style): `Allison` (`--font-engraving`, paired across Ready-Made `Box Lid` and Gift Studio `Your Gift Box` 3D Lid)
   - Interface Copy, Filters & Prices: `Plus Jakarta Sans` (Clean Geometric Sans)
-- **Signature Box Presentation:** Fixed Warm Ivory matte rigid box tied with Deep Burgundy satin ribbon and Gold Foil monogram/engraving.
+- **Signature Box Presentation:** Fixed Warm Ivory matte rigid box lined with Blush-Pink shredded crinkle paper, tied with Deep Burgundy satin ribbon and Champagne Gold Foil calligraphy engraving.
 
 ---
 
