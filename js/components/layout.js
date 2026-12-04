@@ -12,10 +12,6 @@ import {
 import {
   getState,
   escapeHtml,
-  signInWithEmail,
-  signUpWithEmail,
-  signInWithSocial,
-  signOutUser,
   updateCartQty,
   removeCartItem,
   getCartSummary,
@@ -26,6 +22,11 @@ import {
   submitOrderReturn,
   RETURN_REASONS
 } from '../core/store.js';
+import {
+  buildAuthPageUrl,
+  initAuthObserver,
+  logoutEverywhere
+} from '../core/auth-service.js';
 import { mountChatbotWidget } from './chatbot-widget.js';
 
 export function showToast(message) {
@@ -58,6 +59,7 @@ export function initLayout(activeTab = 'home') {
   syncHeaderAndCartState();
   bindGlobalEvents();
   mountChatbotWidget();
+  initAuthObserver();
 
   window.addEventListener('cherie:statechange', syncHeaderAndCartState);
 }
@@ -234,69 +236,6 @@ function injectGlobalModalsAndDrawers() {
       </aside>
     </div>
 
-    <!-- Sign In / Sign Up Modal (Google, Email, Facebook) -->
-    <div class="modal-backdrop" id="auth-modal-backdrop" aria-hidden="true">
-      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-        <button type="button" class="modal-close-btn" data-close-modal="auth-modal-backdrop" aria-label="Close">✕</button>
-        <h2 class="modal-title" id="auth-modal-title">Welcome to CheriéBox</h2>
-        <p class="modal-subtitle">Sign in with Google, Facebook, or your email to track orders and save moments.</p>
-
-        <div class="social-auth-grid">
-          <button type="button" class="social-btn" id="auth-google-btn" data-social-provider="google">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#EA4335" d="M12 10.2v3.9h5.45c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2H12z"/>
-              <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.74-2.47l-3.3-2.56c-.91.61-2.08.98-3.44.98-2.64 0-4.88-1.78-5.68-4.18H2.91v2.64A9.99 9.99 0 0 0 12 22z"/>
-              <path fill="#FBBC05" d="M6.32 13.77A5.99 5.99 0 0 1 6 12c0-.62.11-1.22.32-1.77V7.59H2.91A9.99 9.99 0 0 0 2 12c0 1.61.39 3.14 1.08 4.41l3.24-2.64z"/>
-              <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 2.99 14.74 2 12 2A9.99 9.99 0 0 0 2.91 7.59l3.41 2.64C7.12 7.83 9.36 6.05 12 6.05z"/>
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-          <button type="button" class="social-btn" id="auth-facebook-btn" data-social-provider="facebook">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10.5" fill="#1877F2"/>
-              <path fill="#FFFFFF" d="M15.12 15.2l.44-2.89h-2.77v-1.87c0-.79.39-1.56 1.63-1.56h1.26V6.42s-1.14-.2-2.24-.2c-2.28 0-3.77 1.38-3.77 3.89v2.2H7.14v2.89h2.53v6.99a10.6 10.6 0 0 0 3.12 0V15.2h2.33z"/>
-            </svg>
-            <span>Continue with Facebook</span>
-          </button>
-        </div>
-
-        <div class="auth-divider">or with email</div>
-
-        <div class="tab-pills">
-          <button type="button" class="tab-pill-btn active" id="tab-auth-signin">Sign In</button>
-          <button type="button" class="tab-pill-btn" id="tab-auth-signup">Create Account</button>
-        </div>
-
-        <form id="form-email-signin">
-          <div class="form-group">
-            <label class="form-label" for="signin-email">Email Address</label>
-            <input type="email" id="signin-email" class="form-control" value="emma.nguyen@cheriebox.vn" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="signin-password">Password</label>
-            <input type="password" id="signin-password" class="form-control" value="Password123" required />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
-        </form>
-
-        <form id="form-email-signup" style="display:none;">
-          <div class="form-group">
-            <label class="form-label" for="signup-name">Full Name</label>
-            <input type="text" id="signup-name" class="form-control" placeholder="Your full name" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="signup-email">Email Address</label>
-            <input type="email" id="signup-email" class="form-control" placeholder="you@example.com" required />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="signup-password">Password (min 6 chars)</label>
-            <input type="password" id="signup-password" class="form-control" placeholder="••••••••" required />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
-        </form>
-      </div>
-    </div>
-
     <!-- Delivered Notification Action 1: Rating Modal (Stars + Comment ONLY, NO media upload) -->
     <div class="modal-backdrop" id="rating-modal-backdrop" aria-hidden="true">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title">
@@ -360,8 +299,8 @@ export function openCartDrawer() {
   document.getElementById('cart-drawer-backdrop')?.classList.add('open');
 }
 
-export function openAuthModal() {
-  document.getElementById('auth-modal-backdrop')?.classList.add('open');
+export function openAuthModal(mode = 'login') {
+  window.location.href = buildAuthPageUrl(mode);
 }
 
 export function openRatingModal(orderId) {
@@ -385,12 +324,12 @@ export function openReturnModal(orderId) {
 function syncHeaderAndCartState() {
   const state = getState();
 
-  // 1. Auth Slot: 'Sign In' text button initially -> User Silhouette Icon after Sign In!
+  // 1. Auth Slot: 'Sign In' text button initially -> User Avatar / Silhouette Icon after Sign In!
   const authSlot = document.getElementById('header-auth-slot');
   if (authSlot) {
     if (!state.currentUser) {
       authSlot.innerHTML = `
-        <button type="button" class="header-signin-btn" id="header-signin-btn">Sign In</button>
+        <a href="${escapeHtml(buildAuthPageUrl('login'))}" class="header-signin-btn" id="header-signin-btn">Sign In</a>
       `;
     } else {
       const providerLabel =
@@ -399,9 +338,12 @@ function syncHeaderAndCartState() {
           : state.currentUser.provider === 'facebook'
           ? 'Facebook Account'
           : 'Email Account';
+      const avatarContent = state.currentUser.photoURL
+        ? `<img src="${escapeHtml(state.currentUser.photoURL)}" alt="${escapeHtml(state.currentUser.name)}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" referrerpolicy="no-referrer" />`
+        : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>`;
       authSlot.innerHTML = `
-        <button type="button" class="header-icon-btn user-avatar-icon-btn" id="header-user-menu-btn" title="${escapeHtml(state.currentUser.name)} (${providerLabel})" aria-label="Account menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>
+        <button type="button" class="header-icon-btn user-avatar-icon-btn" id="header-user-menu-btn" title="${escapeHtml(state.currentUser.name)} (${providerLabel})" aria-label="Account menu" style="${state.currentUser.photoURL ? 'padding:0; overflow:hidden;' : ''}">
+          ${avatarContent}
         </button>
         <div class="user-dropdown-menu" id="header-user-dropdown">
           <div class="user-dropdown-head">
@@ -532,12 +474,6 @@ function syncHeaderAndCartState() {
 
 function bindGlobalEvents() {
   document.addEventListener('click', (e) => {
-    // Sign In button
-    if (e.target.closest('#header-signin-btn')) {
-      openAuthModal();
-      return;
-    }
-
     // Logged-in User Silhouette Dropdown
     const userBtn = e.target.closest('#header-user-menu-btn');
     if (userBtn) {
@@ -548,8 +484,9 @@ function bindGlobalEvents() {
     }
 
     if (e.target.closest('#header-signout-btn')) {
-      signOutUser();
-      showToast('Signed out successfully.');
+      logoutEverywhere().then(() => {
+        showToast('Signed out successfully.');
+      });
       return;
     }
 
@@ -689,69 +626,6 @@ function bindGlobalEvents() {
       ].join('');
     }
     searchDropdown.classList.add('open');
-  });
-
-  // Auth Modal Tabs & Submissions
-  const tabIn = document.getElementById('tab-auth-signin');
-  const tabUp = document.getElementById('tab-auth-signup');
-  const formIn = document.getElementById('form-email-signin');
-  const formUp = document.getElementById('form-email-signup');
-
-  tabIn?.addEventListener('click', () => {
-    tabIn.classList.add('active');
-    tabUp.classList.remove('active');
-    formIn.style.display = 'block';
-    formUp.style.display = 'none';
-  });
-  tabUp?.addEventListener('click', () => {
-    tabUp.classList.add('active');
-    tabIn.classList.remove('active');
-    formUp.style.display = 'block';
-    formIn.style.display = 'none';
-  });
-
-  function handleSocialAutoLogin(provider) {
-    const providerName = provider === 'facebook' ? 'Facebook' : 'Google';
-    const u = signInWithSocial(provider);
-    syncHeaderAndCartState();
-    document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-    showToast(`Automatically signed in with ${providerName} as ${u.name}!`);
-  }
-
-  document.getElementById('auth-google-btn')?.addEventListener('click', () => {
-    handleSocialAutoLogin('google');
-  });
-  document.getElementById('auth-facebook-btn')?.addEventListener('click', () => {
-    handleSocialAutoLogin('facebook');
-  });
-
-  formIn?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    try {
-      const u = signInWithEmail({
-        email: document.getElementById('signin-email').value,
-        password: document.getElementById('signin-password').value
-      });
-      document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-      showToast(`Welcome back, ${u.name}!`);
-    } catch (err) {
-      showToast(err.message);
-    }
-  });
-
-  formUp?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    try {
-      const u = signUpWithEmail({
-        name: document.getElementById('signup-name').value,
-        email: document.getElementById('signup-email').value,
-        password: document.getElementById('signup-password').value
-      });
-      document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-      showToast(`Account created! Welcome, ${u.name}.`);
-    } catch (err) {
-      showToast(err.message);
-    }
   });
 
   // Rating Modal Stars & Submit

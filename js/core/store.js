@@ -254,6 +254,44 @@ export function signInWithSocial(provider = 'google', customProfile = null) {
   return state.currentUser;
 }
 
+export function syncAuthenticatedUser(profile) {
+  if (!profile || !profile.email) return null;
+  const state = getState();
+  if (!Array.isArray(state.users)) state.users = [];
+
+  const cleanEmail = String(profile.email).trim().toLowerCase();
+  const cleanName = String(profile.name || cleanEmail.split('@')[0]).trim();
+  const derivedHandle =
+    profile.handle ||
+    '@' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+
+  const existingIdx = state.users.findIndex((u) => u.email.toLowerCase() === cleanEmail);
+  const existing = existingIdx >= 0 ? state.users[existingIdx] : null;
+
+  const mergedUser = {
+    id: profile.id || existing?.id || 'u-' + Date.now(),
+    name: cleanName,
+    handle: derivedHandle || existing?.handle || '@cherie.guest',
+    email: cleanEmail,
+    photoURL: profile.photoURL || existing?.photoURL || '',
+    phone: profile.phone ?? existing?.phone ?? '',
+    city: profile.city || existing?.city || 'Ho Chi Minh City',
+    district: profile.district || existing?.district || 'District 1',
+    address: profile.address ?? existing?.address ?? '',
+    provider: profile.provider || existing?.provider || 'email',
+    password: existing?.password || 'OAuthManaged'
+  };
+
+  if (existingIdx === -1) {
+    state.users.push(mergedUser);
+  } else {
+    state.users[existingIdx] = mergedUser;
+  }
+  state.currentUser = { ...mergedUser };
+  saveState(state);
+  return state.currentUser;
+}
+
 export function signOutUser() {
   const state = getState();
   state.currentUser = null;

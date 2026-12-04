@@ -84,8 +84,8 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
   2. **Notification Bell (`🔔`):** Unread badge counter; opens Notification Popover listing GHN tracking alerts and Delivered Order notifications (with inline **`Rating`** and **`Return`** action buttons).
   3. **Shopping Cart (`🛍️`):** Live item badge + target anchor for the **fly-to-cart animation**; opens slide-over Cart Drawer.
   4. **Authentication Control (Strict State Transition per `specific.docx`):**
-     - **Logged-Out State:** Displays a crisp **`Sign In`** button (NOT a person icon). Clicking opens the Sign-In Modal offering **Continue with Google**, **Continue with Facebook**, and **Sign In / Sign Up with Email**.
-     - **Logged-In State:** Only **after successful sign-in** does the button transition into a **User Silhouette / Avatar Icon**. Clicking opens the clean Account Menu (*My Profile & Orders*, *Order Tracking*, *Saved Moments*, *Sign Out*).
+     - **Logged-Out State:** Displays a crisp **`Sign In`** button (NOT a person icon). Clicking routes cleanly to the dedicated full-screen Auth Portal (`auth.html?mode=login&returnTo=...`) offering **Log in / Sign up with Google**, **Log in / Sign up with Facebook**, and **Log in / Sign up with Email** powered by dual-mode Firebase Authentication (`js/core/auth-service.js` + `js/core/auth-config.js`) with a safe built-in Demo Account Chooser fallback.
+     - **Logged-In State:** Only **after successful sign-in** does the button transition into a **User Avatar / Silhouette Icon**. Clicking opens the clean Account Menu (*My Orders & Tracking*, *Saved Moments*, *Sign Out*).
 
 ### 4.2 Floating AI Gift Assistant
 - Compact, unobtrusive chat bubble anchored at the bottom-right corner across all pages, strictly governed by `chatbotguidelines.md` (recommends only catalog products, guides users to *Shop* or *The Gift Studio*, answers shipping/COD/return questions).

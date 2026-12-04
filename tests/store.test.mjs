@@ -22,6 +22,7 @@ globalThis.CustomEvent = class CustomEvent {
 
 const catalog = await import('../js/data/catalog.js');
 const store = await import('../js/core/store.js');
+const authService = await import('../js/core/auth-service.js');
 const bot = await import('../js/core/chatbot-engine.js');
 
 console.log('▶ Running CHERIÉ BOX V2 Unit Tests...');
@@ -47,9 +48,20 @@ assert.equal(studioCalc.total, 45000 + 129000 + 119000);
 assert.equal(studioCalc.engravingFee, 0);
 console.log('  ✓ Personalization fee rules verified (+70k Ready-Made lid, Free Gift Studio lid & cards)');
 
-// 3. Store Cart, Capacity Enforcement, COD Order & Delivered Rating/Return
+// 3. Store Cart, OAuth Sync, Capacity Enforcement, COD Order & Delivered Rating/Return
 store.resetStateToDefaults();
 assert.equal(store.getState().currentUser, null, 'Starts logged-out so Sign In button shows');
+assert.equal(authService.sanitizeReturnUrl('https://evil.example/phish'), './index.html', 'Blocks external redirects');
+assert.equal(authService.sanitizeReturnUrl('./shop.html?occasion=birthday'), './shop.html?occasion=birthday');
+const syncedOAuth = store.syncAuthenticatedUser({
+  id: 'uid-google-1',
+  name: 'Phong Ha',
+  email: 'phongha.2202@gmail.com',
+  photoURL: 'https://lh3.googleusercontent.com/demo-avatar',
+  provider: 'google'
+});
+assert.equal(syncedOAuth.photoURL, 'https://lh3.googleusercontent.com/demo-avatar');
+assert.equal(syncedOAuth.provider, 'google');
 const fbUser = store.signInWithSocial('facebook');
 assert.equal(fbUser.provider, 'facebook');
 assert.equal(store.getState().currentUser.email, 'claire.tran@facebook.com');

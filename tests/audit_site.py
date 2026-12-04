@@ -19,6 +19,7 @@ HTML_PAGES = [
     "tracking.html",
     "about.html",
     "info.html",
+    "auth.html",
 ]
 
 errors = []
