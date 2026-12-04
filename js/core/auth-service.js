@@ -6,7 +6,11 @@
      external passwords requested) + Local Email Sign-In / Sign-Up.
    ========================================================================== */
 
-import { FIREBASE_CONFIG, isLiveFirebaseAuthEnabled } from './auth-config.js';
+import {
+  FIREBASE_CONFIG,
+  LIVE_AUTH_PROVIDERS,
+  isLiveFirebaseAuthEnabled
+} from './auth-config.js';
 import {
   syncAuthenticatedUser,
   signInWithEmail,
@@ -138,7 +142,7 @@ export async function completePendingOAuthRedirect() {
  * - Demo Mode: Instructs auth.html to open the safe Demo Account Chooser.
  */
 export async function loginWithGoogle() {
-  if (!isLiveFirebaseAuthEnabled()) {
+  if (!isLiveFirebaseAuthEnabled() || !LIVE_AUTH_PROVIDERS.google) {
     return { status: 'demo-chooser', provider: 'google' };
   }
   const rt = await getFirebaseAuthRuntime();
@@ -159,11 +163,11 @@ export async function loginWithGoogle() {
 
 /**
  * Initiates Facebook Sign-In.
- * - Live Mode: Opens official Facebook OAuth login dialog (facebook.com).
+ * - Live Mode (only when LIVE_AUTH_PROVIDERS.facebook is true): Opens Facebook OAuth.
  * - Demo Mode: Instructs auth.html to open the safe Demo Account Chooser.
  */
 export async function loginWithFacebook() {
-  if (!isLiveFirebaseAuthEnabled()) {
+  if (!isLiveFirebaseAuthEnabled() || !LIVE_AUTH_PROVIDERS.facebook) {
     return { status: 'demo-chooser', provider: 'facebook' };
   }
   const rt = await getFirebaseAuthRuntime();
