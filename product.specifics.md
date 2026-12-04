@@ -171,21 +171,17 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
 ## 6. Page-by-Page Functional & UX Specifications
 
 ### 6.1 Home Page (`index.html`)
-1. **Editorial Hero Banner:**
-   - Warm minimalist showcase of the signature CHERIÉ BOX gift experience.
-   - Primary CTA button **`Customize Now`** $\rightarrow$ navigates directly to `gift-studio.html`.
-   - Secondary subtle text CTA **`Explore Ready-Made Boxes`** $\rightarrow$ `shop.html`.
-2. **Best-Sellers Carousel:**
-   - Displays top-performing Ready-Made Gift Boxes (e.g., *Birthday Bliss*, *The Next Chapter*, *Merry Moments*, *Thank You*, *Bright Beginnings*, *Cozy Christmas*).
-   - Equipped with dedicated **`Previous (‹)`** and **`Next (›)`** arrow buttons (plus keyboard/touch swipe support) with disabled-boundary feedback or smooth loop.
-3. **"New for Christmas" Promotional Split Section:**
-   - **Left Column:** Editorial headline (*"New for Christmas"*), seasonal copy mentioning up to 20% off selected holiday items, and **`Shop Now`** button routing directly to **`shop.html?occasion=holidays`**.
-   - **Right Column:** Auto-sliding & manually controllable image carousel smoothly cycling through the Christmas Ready-Made Boxes (*Merry Moments Petite/Grand* & *Cozy Christmas Petite/Grand*) with dot indicators and subtle pause-on-hover.
-4. **Shop by Occasion Grid (4 Cards):**
-   - Cards for **Birthday**, **Graduation**, **Holidays**, and **Events**.
-   - Clicking any card routes straight to its filtered view in Shop (`shop.html?occasion=birthday`, `graduation`, `holidays`, `events`).
-5. **Cherié Moment Teaser Strip (Optional Compact Preview):**
-   - 3 featured customer gifting moments linking to `cherie-moment.html`.
+1. **Full-Bleed Editorial Hero Banner:**
+   - Full-width rectangular showcase where `hero-showcase.jpg` spans the entire frame, overlaid on the left with the official calligraphic **`Cherié BOX`** ribbon logo, 2-line tagline (*"A moment to cherish / A memory to keep"*), and bold red **`CUSTOMIZE NOW`** button (`→ gift-studio.html`).
+2. **OUR BEST-SELLERS Carousel:**
+   - Prominent uppercase heading (`OUR BEST-SELLERS`) displaying top-performing Ready-Made Gift Boxes with dedicated **`Previous (‹)`** and **`Next (›)`** arrow buttons and Fly-to-Cart animation.
+3. **NEW FOR CHRISTMAS Promotional Split Section:**
+   - **Left Column:** Prominent uppercase headline (`NEW FOR CHRISTMAS`), seasonal copy mentioning up to 20% off selected holiday items, and bold red **`SHOP NOW`** button routing directly to **`shop.html?occasion=holidays&sub=christmas`**.
+   - **Right Column:** Fast (`1.8s`), scroll-activated horizontal back-and-forth image carousel smoothly gliding across the Christmas Ready-Made Boxes (*Merry Moments Petite/Grand* & *Cozy Christmas Petite/Grand*) as soon as the user scrolls into view, complete with `‹ / ›` arrows and indicator dots.
+4. **CREATE YOUR “MOMENT” Bespoke Gifting Strip:**
+   - Prominent uppercase heading (`CREATE YOUR “MOMENT”`) with bold red **`CREATE NOW →`** button routing directly to **`gift-studio.html`**.
+5. **SHOP BY OCCASION Grid (4 Cards):**
+   - Prominent uppercase heading (`SHOP BY OCCASION`) with 4 cards (**HOLIDAY**, **BIRTHDAY**, **GRADUATION**, **EVENTS**), each featuring a bold red **`SHOP NOW`** button routing directly to `shop.html?occasion=...`.
 
 ---
 

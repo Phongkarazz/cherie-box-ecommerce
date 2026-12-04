@@ -50,7 +50,11 @@ console.log('  ✓ Personalization fee rules verified (+70k Ready-Made lid, Free
 // 3. Store Cart, Capacity Enforcement, COD Order & Delivered Rating/Return
 store.resetStateToDefaults();
 assert.equal(store.getState().currentUser, null, 'Starts logged-out so Sign In button shows');
-store.signInWithSocial('google');
+const fbUser = store.signInWithSocial('facebook');
+assert.equal(fbUser.provider, 'facebook');
+assert.equal(store.getState().currentUser.email, 'claire.tran@facebook.com');
+const gUser = store.signInWithSocial('google');
+assert.equal(gUser.provider, 'google');
 assert.ok(store.getState().currentUser, 'Signed in user transitions header to User Icon');
 
 // Reject 5 items in Petite box

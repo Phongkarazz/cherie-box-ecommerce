@@ -184,8 +184,10 @@ function renderCustomizeWorkspace(mount) {
                     </div>`
                 : `<div class="signature-lid-canvas" style="width:86%; height:86%; padding:1rem;">
                     <div class="lid-burgundy-ribbon-h"></div>
-                    <div class="lid-burgundy-bow">C</div>
-                    <span class="lid-monogram">CHERIÉ BOX</span>
+                    <div class="lid-burgundy-bow">
+                      <img src="./assets/images/logo-cherie-monogram-light.png" alt="Cherié Monogram" style="width:22px; height:22px; object-fit:contain;" />
+                    </div>
+                    <img src="./assets/images/logo-cherie-box.png" alt="Cherié BOX" class="lid-brand-logo" />
                     <div class="lid-engraved-name" id="studio-live-lid-name">
                       ${escapeHtml(lidNameText.trim() || 'Recipient Name')}
                     </div>

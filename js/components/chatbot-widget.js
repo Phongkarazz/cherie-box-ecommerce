@@ -51,7 +51,9 @@ export function mountChatbotWidget() {
     <section class="chatbot-window" id="chatbot-window" aria-label="CHERIÉ BOX Gift Assistant" aria-hidden="true">
       <header class="chatbot-header">
         <div class="chatbot-header-brand">
-          <span class="chatbot-avatar-dot">✦</span>
+          <span class="chatbot-avatar-dot">
+            <img src="./assets/images/logo-cherie-monogram-light.png" alt="" style="width:20px; height:20px; object-fit:contain;" />
+          </span>
           <div>
             <strong>Cherié Gift Assistant</strong>
             <span>Personal Gift Concierge • EN / VI</span>

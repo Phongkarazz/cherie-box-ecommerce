@@ -64,23 +64,21 @@ export function initLayout(activeTab = 'home') {
 
 function renderHeaderMarkup(activeTab) {
   const promo = escapeHtml(BRAND_INFO.promoBanner);
+  const promoGroup = Array.from({ length: 6 }, () => `<span>✦ ${promo}</span><span class="promo-dot">•</span>`).join('');
   return `
-    <!-- Top Christmas Sale Marquee Bar (Present across all 8 wireframes) -->
+    <!-- Top Christmas Sale Animated Marquee Bar -->
     <a href="./shop.html?occasion=holidays&sub=christmas" class="top-promo-bar" id="top-promo-bar">
       <div class="top-promo-track">
-        <span>✦ ${promo}</span>
-        <span>•</span>
-        <span>✦ ${promo}</span>
-        <span>•</span>
-        <span>✦ ${promo}</span>
+        <div class="top-promo-group">${promoGroup}</div>
+        <div class="top-promo-group" aria-hidden="true">${promoGroup}</div>
       </div>
     </a>
 
     <!-- Main Sticky Header -->
     <header class="site-header">
       <div class="container header-main-row">
-        <a href="./index.html" class="brand-logo" id="header-brand-logo">
-          <span class="brand-wordmark">${escapeHtml(BRAND_INFO.name)}</span>
+        <a href="./index.html" class="brand-logo" id="header-brand-logo" aria-label="Cherié BOX Home">
+          <img src="./assets/images/logo-cherie-box.png" alt="Cherié BOX" class="header-logo-img" />
         </a>
 
         <!-- Centered Search Bar -->
@@ -133,7 +131,7 @@ function renderHeaderMarkup(activeTab) {
         </div>
       </div>
 
-      <!-- Centered 4-Item Primary Navigation Row -->
+      <!-- Centered 4-Item Primary Navigation Row (Bigger & More Noticeable) -->
       <nav class="header-nav-row" aria-label="Primary Navigation">
         <div class="container">
           <ul class="primary-nav-list">
@@ -154,12 +152,9 @@ function renderFooterMarkup() {
       <div class="container footer-wireframe-grid">
         <div class="footer-brand-col">
           <a href="./index.html" class="footer-logo-lockup">
-            <span class="footer-seal">C</span>
-            <div>
-              <strong class="footer-brand-title">${escapeHtml(BRAND_INFO.name)}</strong>
-              <span class="footer-brand-sub">A moment to cherish, a memory to keep.</span>
-            </div>
+            <img src="./assets/images/logo-cherie-box-light.png" alt="Cherié BOX" class="footer-logo-img" />
           </a>
+          <span class="footer-brand-sub" style="display:block; margin-bottom:0.75rem;">A moment to cherish, a memory to keep.</span>
           <p class="footer-contact-meta">
             Hotline / Zalo: <strong>${escapeHtml(BRAND_INFO.phone)}</strong><br/>
             Email: <strong>${escapeHtml(BRAND_INFO.email)}</strong>
@@ -193,9 +188,23 @@ function renderFooterMarkup() {
             <li><a href="./about.html#brand-values">Brand Value</a></li>
           </ul>
           <div class="footer-social-row" aria-label="Social Media Links">
-            <a href="${escapeHtml(BRAND_INFO.socials.instagram)}" target="_blank" rel="noopener noreferrer" class="social-circle-link" aria-label="Instagram" title="Instagram">IG</a>
-            <a href="${escapeHtml(BRAND_INFO.socials.facebook)}" target="_blank" rel="noopener noreferrer" class="social-circle-link" aria-label="Facebook" title="Facebook">FB</a>
-            <a href="${escapeHtml(BRAND_INFO.socials.tiktok)}" target="_blank" rel="noopener noreferrer" class="social-circle-link" aria-label="TikTok" title="TikTok">TT</a>
+            <a href="${escapeHtml(BRAND_INFO.socials.instagram)}" target="_blank" rel="noopener noreferrer" class="social-circle-link social-ig" aria-label="Instagram" title="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5.2" ry="5.2"/>
+                <circle cx="12" cy="12" r="4.3"/>
+                <circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+            <a href="${escapeHtml(BRAND_INFO.socials.facebook)}" target="_blank" rel="noopener noreferrer" class="social-circle-link social-fb" aria-label="Facebook" title="Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13.6 21v-8.2h2.76l.41-3.2H13.6V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.29-.04-1.3-.14-2.47-.14-2.45 0-4.12 1.49-4.12 4.23v2.37H7.53v3.2h2.77V21h3.3z"/>
+              </svg>
+            </a>
+            <a href="${escapeHtml(BRAND_INFO.socials.tiktok)}" target="_blank" rel="noopener noreferrer" class="social-circle-link social-tt" aria-label="TikTok" title="TikTok">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.13v13.38a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.02 6.02 0 0 0-6.02 6.03 6.02 6.02 0 0 0 6.02 6.02 6.02 6.02 0 0 0 6.01-6.02V8.67a7.9 7.9 0 0 0 4.62 1.48V7.02c-.29 0-.57-.11-.85-.33z"/>
+              </svg>
+            </a>
           </div>
         </div>
       </div>
@@ -233,11 +242,21 @@ function injectGlobalModalsAndDrawers() {
         <p class="modal-subtitle">Sign in with Google, Facebook, or your email to track orders and save moments.</p>
 
         <div class="social-auth-grid">
-          <button type="button" class="social-btn" id="auth-google-btn">
-            <span>G</span><span>Continue with Google</span>
+          <button type="button" class="social-btn" id="auth-google-btn" data-social-provider="google">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.45c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.41-.19-2H12z"/>
+              <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.74-2.47l-3.3-2.56c-.91.61-2.08.98-3.44.98-2.64 0-4.88-1.78-5.68-4.18H2.91v2.64A9.99 9.99 0 0 0 12 22z"/>
+              <path fill="#FBBC05" d="M6.32 13.77A5.99 5.99 0 0 1 6 12c0-.62.11-1.22.32-1.77V7.59H2.91A9.99 9.99 0 0 0 2 12c0 1.61.39 3.14 1.08 4.41l3.24-2.64z"/>
+              <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 2.99 14.74 2 12 2A9.99 9.99 0 0 0 2.91 7.59l3.41 2.64C7.12 7.83 9.36 6.05 12 6.05z"/>
+            </svg>
+            <span>Continue with Google</span>
           </button>
-          <button type="button" class="social-btn" id="auth-facebook-btn">
-            <span>f</span><span>Continue with Facebook</span>
+          <button type="button" class="social-btn" id="auth-facebook-btn" data-social-provider="facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.5" fill="#1877F2"/>
+              <path fill="#FFFFFF" d="M15.12 15.2l.44-2.89h-2.77v-1.87c0-.79.39-1.56 1.63-1.56h1.26V6.42s-1.14-.2-2.24-.2c-2.28 0-3.77 1.38-3.77 3.89v2.2H7.14v2.89h2.53v6.99a10.6 10.6 0 0 0 3.12 0V15.2h2.33z"/>
+            </svg>
+            <span>Continue with Facebook</span>
           </button>
         </div>
 
@@ -374,14 +393,21 @@ function syncHeaderAndCartState() {
         <button type="button" class="header-signin-btn" id="header-signin-btn">Sign In</button>
       `;
     } else {
+      const providerLabel =
+        state.currentUser.provider === 'google'
+          ? 'Google Account'
+          : state.currentUser.provider === 'facebook'
+          ? 'Facebook Account'
+          : 'Email Account';
       authSlot.innerHTML = `
-        <button type="button" class="header-icon-btn user-avatar-icon-btn" id="header-user-menu-btn" title="${escapeHtml(state.currentUser.name)}" aria-label="Account menu">
+        <button type="button" class="header-icon-btn user-avatar-icon-btn" id="header-user-menu-btn" title="${escapeHtml(state.currentUser.name)} (${providerLabel})" aria-label="Account menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>
         </button>
         <div class="user-dropdown-menu" id="header-user-dropdown">
           <div class="user-dropdown-head">
             <strong>${escapeHtml(state.currentUser.name)}</strong>
             <span>${escapeHtml(state.currentUser.email)}</span>
+            <span class="user-provider-pill">${providerLabel}</span>
           </div>
           <a href="./tracking.html" class="user-dropdown-link">My Orders &amp; Tracking (${state.orders.length})</a>
           <a href="./cherie-moment.html?filter=saved" class="user-dropdown-link">Saved Moments</a>
@@ -684,15 +710,19 @@ function bindGlobalEvents() {
     formIn.style.display = 'none';
   });
 
-  document.getElementById('auth-google-btn')?.addEventListener('click', () => {
-    const u = signInWithSocial('google');
+  function handleSocialAutoLogin(provider) {
+    const providerName = provider === 'facebook' ? 'Facebook' : 'Google';
+    const u = signInWithSocial(provider);
+    syncHeaderAndCartState();
     document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-    showToast(`Signed in with Google as ${u.name}`);
+    showToast(`Automatically signed in with ${providerName} as ${u.name}!`);
+  }
+
+  document.getElementById('auth-google-btn')?.addEventListener('click', () => {
+    handleSocialAutoLogin('google');
   });
   document.getElementById('auth-facebook-btn')?.addEventListener('click', () => {
-    const u = signInWithSocial('facebook');
-    document.getElementById('auth-modal-backdrop')?.classList.remove('open');
-    showToast(`Signed in with Facebook as ${u.name}`);
+    handleSocialAutoLogin('facebook');
   });
 
   formIn?.addEventListener('submit', (e) => {

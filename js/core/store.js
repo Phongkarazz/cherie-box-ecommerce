@@ -208,28 +208,46 @@ export function signUpWithEmail({ name, email, password }) {
   return state.currentUser;
 }
 
-export function signInWithSocial(provider = 'google') {
+export function signInWithSocial(provider = 'google', customProfile = null) {
   const state = getState();
-  const socialUser =
-    provider === 'facebook'
-      ? {
-          id: 'u-fb-claire',
-          name: 'Claire Tran',
-          handle: '@claire.tran',
-          email: 'claire.tran@facebook.example',
-          password: 'SocialLogin123',
-          phone: '0912345678',
-          city: 'Ho Chi Minh City',
-          district: 'District 3',
-          address: '128 Vo Van Tan Street',
-          provider: 'facebook'
-        }
-      : {
-          ...state.users[0],
-          provider: 'google'
-        };
-  if (!state.users.some((u) => u.email === socialUser.email)) {
+  if (!Array.isArray(state.users)) state.users = [];
+
+  const normalizedProvider = provider === 'facebook' ? 'facebook' : 'google';
+  const defaultGoogleUser = {
+    id: 'u-google-emma',
+    name: 'Emma Nguyen',
+    handle: '@emma.nguyen',
+    email: 'emma.nguyen@gmail.com',
+    password: 'SocialLogin123',
+    phone: '0908246810',
+    city: 'Ho Chi Minh City',
+    district: 'District 1',
+    address: '42 Nguyen Hue Boulevard, Ben Nghe Ward',
+    provider: 'google'
+  };
+  const defaultFacebookUser = {
+    id: 'u-fb-claire',
+    name: 'Claire Tran',
+    handle: '@claire.tran',
+    email: 'claire.tran@facebook.com',
+    password: 'SocialLogin123',
+    phone: '0912345678',
+    city: 'Ho Chi Minh City',
+    district: 'District 3',
+    address: '128 Vo Van Tan Street',
+    provider: 'facebook'
+  };
+
+  const baseProfile = normalizedProvider === 'facebook' ? defaultFacebookUser : defaultGoogleUser;
+  const socialUser = customProfile
+    ? { ...baseProfile, ...customProfile, provider: normalizedProvider }
+    : baseProfile;
+
+  const existingIdx = state.users.findIndex((u) => u.email.toLowerCase() === socialUser.email.toLowerCase());
+  if (existingIdx === -1) {
     state.users.push(socialUser);
+  } else {
+    state.users[existingIdx] = { ...state.users[existingIdx], ...socialUser };
   }
   state.currentUser = { ...socialUser };
   saveState(state);

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CheriéBox | Thoughtful Ready-Made &amp; Customizable Gift Boxes</title>
-  <meta name="description" content="CheriéBox — A moment to cherish, a memory to keep. Discover curated ready-made gift boxes or craft your own personalized box in The Gift Studio." />
+  <title>Cherié BOX | Thoughtful Ready-Made &amp; Customizable Gift Boxes</title>
+  <meta name="description" content="Cherié BOX — A moment to cherish, a memory to keep. Discover curated ready-made gift boxes or craft your own personalized box in The Gift Studio." />
+  <link rel="icon" type="image/png" href="./assets/images/logo-cherie-monogram.png" />
   <link rel="stylesheet" href="./css/variables.css" />
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="stylesheet" href="./css/pages.css" />
@@ -13,19 +14,29 @@
   <div id="site-header-mount"></div>
 
   <main>
-    <!-- Hero Banner (Wireframe View 1) -->
-    <section class="home-hero">
-      <div class="container home-hero-grid">
-        <div>
-          <h1 class="hero-brand-script">CheriéBox</h1>
-          <p class="hero-tagline-lines">
-            A moment to cherish<br />
-            A memory to keep
-          </p>
-          <a href="./gift-studio.html" class="btn btn-primary btn-lg" id="hero-customize-btn">CUSTOMIZE NOW</a>
-        </div>
-        <div class="hero-img-card">
-          <img src="./assets/images/hero-showcase.jpg" alt="Signature CheriéBox ivory gift box tied with deep burgundy silk ribbon" />
+    <!-- Full-Bleed Rectangular Hero Banner (Photo Spans Full Frame + Overlaid Logo, Tagline & Red CTA) -->
+    <section class="hero-banner-section" aria-label="Cherié BOX Hero Showcase">
+      <div class="hero-banner-full">
+        <img
+          src="./assets/images/hero-showcase.jpg"
+          alt="Signature Cherié BOX ivory gift box tied with deep burgundy silk ribbon"
+          class="hero-banner-bg"
+        />
+        <div class="hero-banner-scrim" aria-hidden="true"></div>
+        <div class="container hero-banner-overlay">
+          <div class="hero-banner-content">
+            <h1 class="sr-only">Cherié BOX — Thoughtful Personalized Gift Boxes</h1>
+            <img
+              src="./assets/images/logo-cherie-box.png"
+              alt="Cherié BOX"
+              class="hero-logo-img"
+            />
+            <p class="hero-tagline-lines">
+              A moment to cherish<br />
+              A memory to keep
+            </p>
+            <a href="./gift-studio.html" class="btn btn-primary btn-lg hero-cta-btn" id="hero-customize-btn">CUSTOMIZE NOW</a>
+          </div>
         </div>
       </div>
     </section>
@@ -36,7 +47,7 @@
         <div class="section-heading-row">
           <div>
             <span class="eyebrow">Curated Favorites</span>
-            <h2 class="section-title" id="bestsellers-heading">OUR BEST-SELLERS</h2>
+            <h2 class="section-title section-title-prominent" id="bestsellers-heading">OUR BEST-SELLERS</h2>
           </div>
           <div class="carousel-nav-controls">
             <button type="button" class="circle-arrow-btn" id="bs-prev-btn" aria-label="Previous best sellers">‹</button>
@@ -50,62 +61,63 @@
       </div>
     </section>
 
-    <!-- 2. NEW FOR CHRISTMAS (Shop Now -> Holidays in Shop + Right Sliding Showcase) -->
-    <section class="section section-sand" aria-labelledby="christmas-heading">
+    <!-- 2. NEW FOR CHRISTMAS (Prominent Uppercase + Red SHOP NOW + Fast Scroll-Activated Back-and-Forth Slider) -->
+    <section class="section section-sand" id="christmas-promo-section" aria-labelledby="christmas-heading">
       <div class="container christmas-promo-grid">
         <div>
           <span class="eyebrow">Holiday Collection • Up to 20% Off Selected</span>
-          <h2 class="section-title" id="christmas-heading" style="margin-bottom:0.75rem;">NEW FOR CHRISTMAS</h2>
-          <p style="color:var(--text-secondary); font-size:var(--text-sm); margin-bottom:1.5rem; max-width:440px;">
+          <h2 class="section-title section-title-prominent" id="christmas-heading" style="margin-bottom:0.85rem;">NEW FOR CHRISTMAS</h2>
+          <p style="color:var(--text-secondary); font-size:var(--text-base); margin-bottom:1.65rem; max-width:460px;">
             Celebrate the season with warm spiced candles, hot cocoa kits, gingerbread treats, and keepsake ornaments wrapped in our signature burgundy ribbon.
           </p>
           <a href="./shop.html?occasion=holidays&amp;sub=christmas" class="btn btn-primary btn-lg" id="christmas-shop-now-btn">SHOP NOW</a>
         </div>
 
         <div class="christmas-slider-frame" id="christmas-slider-frame">
-          <a href="./shop.html?occasion=holidays&amp;sub=christmas" id="xmas-slide-link">
-            <img src="./assets/images/christmas-merry-box.jpg" alt="Merry Moments Christmas Gift Box" class="christmas-slide-img" id="xmas-slide-img" />
-          </a>
+          <div class="xmas-slides-viewport">
+            <div class="xmas-slides-track" id="xmas-slides-track"></div>
+          </div>
           <div class="christmas-slide-overlay">
             <div>
               <strong id="xmas-slide-title" style="display:block; font-size:var(--text-sm);">Merry Moments — Grand (679,000đ)</strong>
               <span id="xmas-slide-sub" style="font-size:var(--text-xs); color:var(--text-secondary);">Christmas Candle, Chocolate Tin, Snowman Plushie &amp; Holiday Mug</span>
+              <div class="xmas-slide-dots" id="xmas-slide-dots" aria-hidden="true"></div>
             </div>
             <div class="christmas-slider-arrows">
-              <button type="button" class="circle-arrow-btn" style="width:32px; height:32px;" id="xmas-prev-btn" aria-label="Previous Christmas box">‹</button>
-              <button type="button" class="circle-arrow-btn" style="width:32px; height:32px;" id="xmas-next-btn" aria-label="Next Christmas box">›</button>
+              <button type="button" class="circle-arrow-btn" style="width:34px; height:34px;" id="xmas-prev-btn" aria-label="Previous Christmas box">‹</button>
+              <button type="button" class="circle-arrow-btn active-arrow" style="width:34px; height:34px;" id="xmas-next-btn" aria-label="Next Christmas box">›</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Create your "moment" -->
+    <!-- 3. CREATE YOUR “MOMENT” (Prominent Uppercase + Red CREATE NOW → Routing Directly to Gift Studio) -->
     <section class="section" aria-labelledby="create-moment-heading">
       <div class="container">
         <div class="moment-banner-strip">
-          <img src="./assets/images/moment-unboxing-joy.jpg" alt="Customer unboxing a CheriéBox gift" />
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem;">
-            <div>
-              <span class="eyebrow">Community Stories</span>
-              <h2 class="section-title" id="create-moment-heading">Create your “moment”</h2>
-              <p style="font-size:var(--text-sm); color:var(--text-secondary); margin-top:0.35rem;">
-                Every gift tells a story. Share your unboxing joy and browse heartfelt moments from our community.
+          <img src="./assets/images/moment-unboxing-joy.jpg" alt="Hands untying a signature burgundy ribbon on a Cherié BOX gift" />
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.35rem;">
+            <div style="max-width:560px;">
+              <span class="eyebrow">Bespoke Gifting • The Gift Studio</span>
+              <h2 class="section-title section-title-prominent" id="create-moment-heading">CREATE YOUR “MOMENT”</h2>
+              <p style="font-size:var(--text-sm); color:var(--text-secondary); margin-top:0.45rem;">
+                Every gift tells a story. Handpick your favorite treasures, engrave a name on our signature lid, and design a bespoke box worth keeping.
               </p>
             </div>
-            <a href="./cherie-moment.html" class="btn btn-secondary btn-lg" id="home-create-moment-btn">Create Now →</a>
+            <a href="./gift-studio.html" class="btn btn-primary btn-lg" id="home-create-moment-btn">CREATE NOW →</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. SHOP BY OCCASION -->
+    <!-- 4. SHOP BY OCCASION (Prominent Uppercase + Red SHOP NOW on All 4 Cards) -->
     <section class="section section-sand" aria-labelledby="occasion-heading">
       <div class="container">
         <div class="section-heading-row">
           <div>
             <span class="eyebrow">Curated For Every Milestone</span>
-            <h2 class="section-title" id="occasion-heading">SHOP BY OCCASION</h2>
+            <h2 class="section-title section-title-prominent" id="occasion-heading">SHOP BY OCCASION</h2>
           </div>
         </div>
         <div class="occasion-cards-grid" id="home-occasion-grid"></div>

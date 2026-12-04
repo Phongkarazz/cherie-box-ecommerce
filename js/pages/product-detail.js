@@ -74,8 +74,10 @@ function renderPDP() {
               : `
                 <div class="signature-lid-canvas">
                   <div class="lid-burgundy-ribbon-h"></div>
-                  <div class="lid-burgundy-bow">C</div>
-                  <span class="lid-monogram">CHERIÉ BOX</span>
+                  <div class="lid-burgundy-bow">
+                    <img src="./assets/images/logo-cherie-monogram-light.png" alt="Cherié Monogram" style="width:24px; height:24px; object-fit:contain;" />
+                  </div>
+                  <img src="./assets/images/logo-cherie-box.png" alt="Cherié BOX" class="lid-brand-logo" />
                   <div class="lid-engraved-name" id="pdp-live-lid-text">
                     ${escapeHtml(lidNameText.trim() || 'Your Engraved Name')}
                   </div>

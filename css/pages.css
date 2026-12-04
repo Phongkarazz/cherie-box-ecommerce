@@ -31,9 +31,72 @@
   line-height: 1.15;
 }
 
+.section-title-prominent {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.85rem, 2.55vw, 2.38rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 /* ==========================================================================
-   VIEW 1: HOME PAGE (Hero, Best-Sellers, Christmas Split, Moment, Occasions)
+   VIEW 1: HOME PAGE (Full-Bleed Hero, Best-Sellers, Christmas Split, Moment, Occasions)
    ========================================================================== */
+
+.hero-banner-section {
+  width: 100%;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-banner-full {
+  position: relative;
+  width: 100%;
+  min-height: clamp(460px, 56vw, 620px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: var(--bg-sand);
+}
+
+.hero-banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+  transform: scale(1.01);
+}
+
+.hero-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(251, 245, 237, 0.95) 0%,
+    rgba(251, 245, 237, 0.88) 34%,
+    rgba(251, 245, 237, 0.36) 58%,
+    rgba(251, 245, 237, 0.04) 100%
+  );
+  pointer-events: none;
+}
+
+.hero-banner-overlay {
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.hero-banner-content {
+  max-width: 490px;
+}
+
+.hero-logo-img {
+  width: clamp(235px, 27vw, 350px);
+  height: auto;
+  margin-bottom: 0.85rem;
+  filter: drop-shadow(0 2px 8px rgba(251, 245, 237, 0.55));
+}
 
 .home-hero {
   padding-block: clamp(2rem, 4vw, 3.4rem);
@@ -58,10 +121,17 @@
 
 .hero-tagline-lines {
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
-  color: var(--text-secondary);
-  line-height: 1.35;
+  font-size: clamp(1.48rem, 2.35vw, 1.98rem);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.32;
   margin-bottom: 1.65rem;
+}
+
+.hero-cta-btn {
+  letter-spacing: 0.08em;
+  padding: 0.95rem 2.15rem;
+  box-shadow: 0 8px 22px rgba(119, 44, 54, 0.28);
 }
 
 .hero-img-card {
@@ -100,7 +170,8 @@
   transition: all var(--transition-fast);
 }
 
-.circle-arrow-btn:hover {
+.circle-arrow-btn:hover,
+.circle-arrow-btn.active-arrow {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
   color: #fff;
@@ -122,7 +193,7 @@
   gap: 1rem;
 }
 
-/* 2. New For Christmas Split Promo + Right Sliding Showcase */
+/* 2. New For Christmas Split Promo + Fast Sliding Track */
 .christmas-promo-grid {
   display: grid;
   grid-template-columns: 0.95fr 1.25fr;
@@ -139,11 +210,28 @@
   box-shadow: var(--shadow-md);
 }
 
+.xmas-slides-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.xmas-slides-track {
+  display: flex;
+  width: 100%;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.xmas-slide-item {
+  flex: 0 0 100%;
+  width: 100%;
+  display: block;
+}
+
 .christmas-slide-img {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  transition: opacity 280ms ease;
 }
 
 .christmas-slide-overlay {
@@ -151,10 +239,10 @@
   bottom: 0.9rem;
   left: 0.9rem;
   right: 0.9rem;
-  background: rgba(250, 247, 242, 0.94);
+  background: rgba(251, 247, 242, 0.95);
   backdrop-filter: blur(8px);
   border-radius: var(--radius-md);
-  padding: 0.75rem 1rem;
+  padding: 0.78rem 1.05rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -162,9 +250,30 @@
   border: 1px solid var(--border-subtle);
 }
 
+.xmas-slide-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.xmas-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  transition: width var(--transition-fast), background-color var(--transition-fast);
+}
+
+.xmas-dot.active {
+  width: 20px;
+  background: var(--brand-primary);
+}
+
 .christmas-slider-arrows {
   display: flex;
   gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 /* 3. Create Your "Moment" Banner */
@@ -172,9 +281,9 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.5rem 2rem;
+  padding: 1.65rem 2.15rem;
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 250px 1fr;
   gap: 2rem;
   align-items: center;
   box-shadow: var(--shadow-sm);
@@ -210,20 +319,33 @@
   box-shadow: var(--shadow-md);
 }
 
-.occasion-card img {
+.occasion-card-media {
   width: 100%;
-  aspect-ratio: 4 / 4.3;
+  aspect-ratio: 4 / 4.2;
+  overflow: hidden;
+  background: var(--bg-sand);
+}
+
+.occasion-card-media img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
 .occasion-card-body {
-  padding: 1.1rem 1rem 1.25rem;
+  padding: 1.15rem 1rem 1.35rem;
 }
 
 .occasion-card-body h3 {
   font-family: var(--font-display);
-  font-size: 1.45rem;
-  margin-bottom: 0.65rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.7rem;
+}
+
+.occasion-shop-btn {
+  letter-spacing: 0.06em;
+  padding-inline: 1.15rem;
 }
 
 /* ==========================================================================
@@ -477,16 +599,16 @@
   place-items: center;
 }
 
-.lid-monogram {
-  margin-top: 2.6rem;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+.lid-brand-logo {
+  margin-top: 2.5rem;
+  width: 122px;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.92;
 }
 
 .lid-engraved-name {
-  margin-top: 0.55rem;
+  margin-top: 0.45rem;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.2vw, 1.7rem);
   font-weight: 700;
@@ -981,6 +1103,17 @@
 }
 
 @media (max-width: 600px) {
+  .hero-banner-full {
+    min-height: 400px;
+  }
+  .hero-banner-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(251, 245, 237, 0.94) 0%,
+      rgba(251, 245, 237, 0.84) 56%,
+      rgba(251, 245, 237, 0.48) 100%
+    );
+  }
   .bestsellers-track { grid-auto-columns: 85%; }
   .occasion-cards-grid,
   .shop-products-grid,

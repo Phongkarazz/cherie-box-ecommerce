@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cherié Moment — Every Gift Tells a Story | CheriéBox</title>
   <meta name="description" content="Explore heartfelt gifting stories on Cherié Moment. Browse by hashtag, share your own unboxing photo, and connect with our community." />
+  <link rel="icon" type="image/png" href="./assets/images/logo-cherie-monogram.png" />
   <link rel="stylesheet" href="./css/variables.css" />
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="stylesheet" href="./css/pages.css" />
@@ -13,18 +14,27 @@
   <div id="site-header-mount"></div>
 
   <main>
-    <!-- Hero Banner (Wireframe View 6) -->
-    <section class="home-hero">
-      <div class="container home-hero-grid">
-        <div>
-          <span class="hero-brand-script" style="display:block;">CheriéBox</span>
-          <p class="hero-tagline-lines" style="margin-bottom:0;">
-            A moment to cherish<br />
-            A memory to keep
-          </p>
-        </div>
-        <div class="hero-img-card">
-          <img src="./assets/images/moment-unboxing-joy.jpg" alt="Hands untying a burgundy silk ribbon on a CheriéBox gift" />
+    <!-- Hero Banner (Wireframe View 6 — Full-Bleed Rectangular Frame + Official Logo) -->
+    <section class="hero-banner-section" aria-label="Cherié Moment Hero">
+      <div class="hero-banner-full" style="min-height:clamp(380px, 46vw, 500px);">
+        <img
+          src="./assets/images/moment-unboxing-joy.jpg"
+          alt="Hands untying a burgundy silk ribbon on a Cherié BOX gift"
+          class="hero-banner-bg"
+        />
+        <div class="hero-banner-scrim" aria-hidden="true"></div>
+        <div class="container hero-banner-overlay">
+          <div class="hero-banner-content">
+            <img
+              src="./assets/images/logo-cherie-box.png"
+              alt="Cherié BOX"
+              class="hero-logo-img"
+            />
+            <p class="hero-tagline-lines" style="margin-bottom:0;">
+              A moment to cherish<br />
+              A memory to keep
+            </p>
+          </div>
         </div>
       </div>
     </section>
