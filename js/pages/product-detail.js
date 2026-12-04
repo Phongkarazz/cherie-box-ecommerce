@@ -72,16 +72,18 @@ function renderPDP() {
                 </div>
               `
               : `
-                <div class="signature-lid-canvas">
-                  <div class="lid-burgundy-ribbon-h"></div>
-                  <div class="lid-burgundy-bow">
-                    <img src="./assets/images/logo-cherie-monogram-light.png" alt="Cherié Monogram" style="width:24px; height:24px; object-fit:contain;" />
+                <div class="lid-photo-stage ${sku.lidTextTone === 'gold' ? 'tone-gold' : 'tone-burgundy'}">
+                  <img
+                    src="${escapeHtml(sku.lidImage || './assets/images/lids/lid-navy-burgundy.jpg')}"
+                    alt="${escapeHtml(sku.name)} blank box lid for custom engraving"
+                    class="lid-stage-photo"
+                  />
+                  <div class="lid-photo-engraving-overlay">
+                    <div class="lid-engraved-live-name ${lidNameText.trim() ? 'has-custom-name' : 'is-placeholder'}" id="pdp-live-lid-text">
+                      ${escapeHtml(lidNameText.trim() || 'Your Engraved Name')}
+                    </div>
                   </div>
-                  <img src="./assets/images/logo-cherie-box.png" alt="Cherié BOX" class="lid-brand-logo" />
-                  <div class="lid-engraved-name" id="pdp-live-lid-text">
-                    ${escapeHtml(lidNameText.trim() || 'Your Engraved Name')}
-                  </div>
-                  <span style="font-size:11px; color:var(--text-muted); margin-top:0.7rem;">Signature Ivory Lid • Burgundy Silk Ribbon</span>
+                  <span class="lid-photo-caption">${escapeHtml(sku.lidLabel || 'Matching Blank Box Lid • Ready for Engraving')}</span>
                 </div>
               `
           }
@@ -270,7 +272,12 @@ function bindPdpEvents(sku) {
       return;
     }
     const lidPreview = document.getElementById('pdp-live-lid-text');
-    if (lidPreview) lidPreview.textContent = lidNameText.trim() || 'Your Engraved Name';
+    if (lidPreview) {
+      const cleanName = lidNameText.trim();
+      lidPreview.textContent = cleanName || 'Your Engraved Name';
+      lidPreview.classList.toggle('has-custom-name', Boolean(cleanName));
+      lidPreview.classList.toggle('is-placeholder', !cleanName);
+    }
   });
 
   document.getElementById('pdp-card-input')?.addEventListener('input', (e) => {

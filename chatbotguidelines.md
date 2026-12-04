@@ -70,7 +70,7 @@ CORE BEHAVIOR:
   - **Ready-Made Gift Boxes:** Optional Lid Name Engraving is **`70,000 VND`** (`+70,000đ` added only if the customer enters a name on the lid); Personalized Greeting Card note is **Free (`0 VND`)**.
   - **Customizable Gift Boxes (*The Gift Studio*):** Both Lid Name Engraving and Personalized Greeting Card note are **Free (`0 VND`)**.
 
-### 2.4 Ready-Made Gift Boxes (16 Verified SKUs)
+### 2.4 Ready-Made Gift Boxes (24 Verified SKUs)
 
 | Occasion | Box Name | Size | Included Products | Price (VND) |
 | :--- | :--- | :---: | :--- | ---: |
@@ -86,6 +86,14 @@ CORE BEHAVIOR:
 | Holidays *(Christmas)* | **Merry Moments** | Grand | Christmas Scented Candle, Christmas Chocolate Tin, Mini Snowman Plushie, Christmas Tree Ornament Set, Christmas Ceramic Mug | 679,000 VND |
 | Holidays *(Christmas)* | **Cozy Christmas** | Petite | Hot Cocoa Kit, Candy Cane, Gingerbread Man Cookies | 319,000 VND |
 | Holidays *(Christmas)* | **Cozy Christmas** | Grand | Hot Cocoa Kit, Candy Cane, Gingerbread Man Cookies, Christmas Scented Candle, Mini Snow Globe, Christmas Stocking | 719,000 VND |
+| Holidays *(New Year)* | **New Beginnings** | Petite | Butter Cookies, Mini Candy Jar, Chocolate Box | 329,000 VND |
+| Holidays *(New Year)* | **New Beginnings** | Grand | Butter Cookies, Mini Candy Jar, Chocolate Box, Reed Diffuser, Ceramic Mug | 649,000 VND |
+| Holidays *(Valentine)* | **Sweet Moments** | Petite | Scented Candle, Chocolate Box, Mini Plushie | 399,000 VND |
+| Holidays *(Valentine)* | **Sweet Moments** | Grand | Scented Candle, Chocolate Box, Mini Plushie, Reed Diffuser, Butter Cookies | 699,000 VND |
+| Holidays *(Women's Day)* | **Her Moment** | Petite | Hand Cream, Scented Candle, Hair Claw Clip | 359,000 VND |
+| Holidays *(Women's Day)* | **Her Moment** | Grand | Hand Cream, Scented Candle, Hair Claw Clip, Chocolate Box, Ceramic Mug | 629,000 VND |
+| Holidays *(Men's Day)* | **For Him** | Petite | Tumbler, Mini Notebook, Butter Cookies | 399,000 VND |
+| Holidays *(Men's Day)* | **For Him** | Grand | Tumbler, Reed Diffuser, Ceramic Mug, Chocolate Box, Decorative Keychain | 699,000 VND |
 | Events | **Little Celebration** | Petite | Mini Room Spray, Butter Cookies, Decorative Keychain | 299,000 VND |
 | Events | **Little Celebration** | Grand | Mini Room Spray, Ceramic Mug, Butter Cookies, Chocolate Box, Decorative Keychain | 579,000 VND |
 | Events | **Thank You** | Petite | Hand Cream, Chocolate Box, Decorative Keychain | 309,000 VND |
@@ -219,8 +227,8 @@ CHERIÉ BOX only considers return or refund requests for:
    - **EN:** You can choose from 15 Everyday Picks across 5 groups—Candles & Fragrance (Scented Candle, Mini Room Spray, Reed Diffuser), Beauty & Self-care (Hand Cream, Lip Balm, Sheet Mask Set), Lifestyle (Ceramic Mug, Mini Notebook, Tumbler), Sweets & Treats (Chocolate Box, Butter Cookies, Mini Candy Jar), and Little Extras (Mini Plushie, Decorative Keychain, Hair Claw Clip)—plus 12 festive Christmas Seasonal Picks.
    - **VI:** Bạn có thể chọn từ 15 sản phẩm Everyday Picks thuộc 5 nhóm (Nến & Hương thơm, Làm đẹp & Chăm sóc cá nhân, Đời sống, Bánh kẹo ngọt, Phụ kiện xinh xắn) và 12 sản phẩm mùa Giáng Sinh (nến Noel, socola hộp thiếc, set cacao nóng, gấu bông ông già Noel/người tuyết, quả cầu tuyết...).
 4. **Q: Do you have boxes without customization? / Có hộp quà có sẵn không?**
-   - **EN:** Yes, we offer 16 Ready-Made Gift Box options across Birthday, Graduation, Holidays (Christmas), and Events, each available in Petite and Grand sizes.
-   - **VI:** Có ạ, chúng tôi có 16 phiên bản hộp quà làm sẵn (Ready-Made) cho 4 dịp: Sinh nhật, Tốt nghiệp, Dịp lễ (Giáng Sinh) và Sự kiện, mỗi mẫu đều có 2 kích cỡ Petite và Grand.
+   - **EN:** Yes, we offer 24 Ready-Made Gift Box options across Birthday, Graduation, Holidays (Christmas, New Year, Valentine, Women's Day, Men's Day), and Events, each available in Petite (1–4 items) and Grand (5–8 items) sizes.
+   - **VI:** Có ạ, chúng tôi có 24 phiên bản hộp quà làm sẵn (Ready-Made) cho 4 dịp: Sinh nhật, Tốt nghiệp, Dịp lễ (Giáng Sinh, Năm Mới, Valentine, Quốc tế Phụ nữ, Ngày Quốc tế Nam giới) và Sự kiện, mỗi mẫu đều có 2 kích cỡ Petite (1–4 món) và Grand (5–8 món).
 5. **Q: How do I place an order? / Làm sao để đặt hàng?**
    - **EN:** Choose a Ready-Made Gift Box on Shop or create one in The Gift Studio, review your personalization details, enter your delivery info at Checkout, and confirm your order to receive an Order ID.
    - **VI:** Bạn chọn hộp quà có sẵn tại mục Shop hoặc tự tạo tại The Gift Studio, kiểm tra thông tin cá nhân hóa, nhập thông tin giao nhận ở trang Thanh toán và xác nhận để nhận mã đơn hàng.
@@ -244,24 +252,26 @@ CHERIÉ BOX only considers return or refund requests for:
 
 ## 9. AI Gift Recommendation Engine Matrix
 
-### 9.1 Recommendation by Occasion *(Cleaned — Phantom SKU Removed!)*
+### 9.1 Recommendation by Occasion *(All 24 Official Ready-Made SKUs Synchronized!)*
 
 | Occasion | Best Matching Individual Items | Verified Ready-Made Box Suggestion | Tone & Style |
 | :--- | :--- | :--- | :--- |
 | **Birthday** | Scented Candle, Hand Cream, Chocolate Box, Mini Plushie, Ceramic Mug | **Birthday Bliss** or **Sweet Celebration** | Thoughtful, cheerful, personal |
 | **Graduation** | Ceramic Mug, Tumbler, Mini Notebook, Scented Candle, Hand Cream, Butter Cookies | **The Next Chapter** or **Bright Beginnings** | Encouraging, practical, memorable |
-| **Christmas / Holidays** | Christmas Scented Candle, Christmas Chocolate Tin, Hot Cocoa Kit, Gingerbread Man Cookies, Mini Santa/Snowman Plushie, Mini Snow Globe | **Merry Moments** or **Cozy Christmas** | Festive, cozy, playful |
+| **Holidays — Christmas** | Christmas Scented Candle, Christmas Chocolate Tin, Hot Cocoa Kit, Gingerbread Man Cookies, Mini Santa/Snowman Plushie, Mini Snow Globe | **Merry Moments** or **Cozy Christmas** | Festive, cozy, playful |
+| **Holidays — New Year** | Butter Cookies, Mini Candy Jar, Chocolate Box, Reed Diffuser, Ceramic Mug | **New Beginnings** (Petite 329k / Grand 649k) | Joyful, prosperous, welcoming |
+| **Holidays — Valentine / Anniversary** | Scented Candle, Chocolate Box, Mini Plushie, Reed Diffuser, Butter Cookies | **Sweet Moments** (Petite 399k / Grand 699k) | Romantic, sweet, heartfelt |
+| **Holidays — Women's Day / Mother's Day** | Hand Cream, Scented Candle, Hair Claw Clip, Chocolate Box, Ceramic Mug | **Her Moment** (Petite 359k / Grand 629k) | Warm, caring, appreciative |
+| **Holidays — Men's Day** | Tumbler, Mini Notebook, Butter Cookies, Reed Diffuser, Ceramic Mug, Chocolate Box, Decorative Keychain | **For Him** (Petite 399k / Grand 699k) | Modern, refined, practical |
 | **Events / Thank You** | Mini Room Spray, Reed Diffuser, Butter Cookies, Decorative Keychain, Hand Cream, Ceramic Mug | **Little Celebration** or **Thank You** | Versatile, polished, appreciative |
-| **Valentine's / Anniversary** *(No dedicated Ready-Made SKU)* | Scented Candle, Chocolate Box, Lip Balm, Mini Plushie | Recommend **Sweet Celebration** or **Birthday Bliss** as a ready-made reference, OR build a romantic custom box in **The Gift Studio** | Romantic, sweet, heartfelt |
-| **Mother's Day / Women's Day** *(No dedicated Ready-Made SKU)* | Hand Cream, Scented Candle, Sheet Mask Set, Ceramic Mug, Chocolate Box | Recommend **Birthday Bliss** or **Thank You** as a reference, OR build a personalized self-care box in **The Gift Studio** | Warm, caring, appreciative |
 
 ### 9.2 Recommendation by Budget (Strict Cap Compliance)
 
 | Customer Max Budget | Eligible Ready-Made Gift Boxes (Verified Exact Prices) | Gift Studio Guidance |
 | :--- | :--- | :--- |
 | **Under 300,000 VND** | • **Little Celebration – Petite** (299,000 VND) | Or Petite box (45k) + 2–3 affordable Everyday Picks (e.g., Decorative Keychain 59k, Lip Balm 69k, Butter Cookies 99k = 272,000 VND). |
-| **300,000 – 500,000 VND** | • **Thank You – Petite** (309,000 VND)<br>• **Cozy Christmas – Petite** (319,000 VND)<br>• **Sweet Celebration – Petite** (339,000 VND)<br>• **The Next Chapter – Petite** (359,000 VND)<br>• **Birthday Bliss – Petite** (379,000 VND)<br>• **Merry Moments – Petite** (399,000 VND)<br>• **Bright Beginnings – Petite** (409,000 VND) | Or Petite box (45k) + 3–4 curated Everyday/Seasonal Picks tailored to hobbies. |
-| **500,000 – 900,000 VND** | • **Little Celebration – Grand** (579,000 VND)<br>• **The Next Chapter – Grand** (599,000 VND)<br>• **Sweet Celebration – Grand** (629,000 VND)<br>• **Birthday Bliss – Grand** (649,000 VND)<br>• **Merry Moments – Grand** (679,000 VND)<br>• **Bright Beginnings – Grand** (709,000 VND)<br>• **Cozy Christmas – Grand** (719,000 VND)<br>• **Thank You – Grand** (729,000 VND) | Or Grand box (65k) + 5–7 premium Everyday/Seasonal Picks. |
+| **300,000 – 500,000 VND** | • **Thank You – Petite** (309,000 VND)<br>• **Cozy Christmas – Petite** (319,000 VND)<br>• **New Beginnings – Petite** (329,000 VND)<br>• **Sweet Celebration – Petite** (339,000 VND)<br>• **The Next Chapter – Petite** (359,000 VND)<br>• **Her Moment – Petite** (359,000 VND)<br>• **Birthday Bliss – Petite** (379,000 VND)<br>• **Merry Moments – Petite** (399,000 VND)<br>• **Sweet Moments – Petite** (399,000 VND)<br>• **For Him – Petite** (399,000 VND)<br>• **Bright Beginnings – Petite** (409,000 VND) | Or Petite box (45k) + 3–4 curated Everyday/Seasonal Picks tailored to hobbies. |
+| **500,000 – 900,000 VND** | • **Little Celebration – Grand** (579,000 VND)<br>• **The Next Chapter – Grand** (599,000 VND)<br>• **Sweet Celebration – Grand** (629,000 VND)<br>• **Her Moment – Grand** (629,000 VND)<br>• **Birthday Bliss – Grand** (649,000 VND)<br>• **New Beginnings – Grand** (649,000 VND)<br>• **Merry Moments – Grand** (679,000 VND)<br>• **Sweet Moments – Grand** (699,000 VND)<br>• **For Him – Grand** (699,000 VND)<br>• **Bright Beginnings – Grand** (709,000 VND)<br>• **Cozy Christmas – Grand** (719,000 VND)<br>• **Thank You – Grand** (729,000 VND) | Or Grand box (65k) + 5–7 premium Everyday/Seasonal Picks. |
 | **Above 900,000 VND** | *No Ready-Made Gift Boxes currently exist in this range.* | Politely inform the customer and suggest crafting a **premium 7–8 item Grand Customizable Gift Box** in **The Gift Studio** (e.g., Grand 65k + Tumbler 189k + Reed Diffuser 159k + Scented Candle 129k + Ceramic Mug 139k + Chocolate Box 119k + Mini Plushie 109k + Hand Cream 89k = **998,000 VND**). |
 
 ### 9.3 Strict AI Recommendation Rules

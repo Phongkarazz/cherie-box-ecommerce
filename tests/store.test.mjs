@@ -3,6 +3,12 @@
    ========================================================================== */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 const storageMap = new Map();
 globalThis.window = {
@@ -25,13 +31,35 @@ const store = await import('../js/core/store.js');
 const authService = await import('../js/core/auth-service.js');
 const bot = await import('../js/core/chatbot-engine.js');
 
-console.log('▶ Running CHERIÉ BOX V2 Unit Tests...');
+console.log('▶ Running CHERIÉ BOX V2.4 Unit Tests...');
 
-// 1. Single Source of Truth Catalog Counts
-assert.equal(catalog.READY_MADE_SKUS.length, 16, 'Must have exact 16 Ready-Made SKUs');
+// 1. Single Source of Truth Catalog Counts & Physical Asset Verification
+assert.equal(catalog.READY_MADE_SKUS.length, 24, 'Must have exact 24 Ready-Made SKUs (12 designs × Petite/Grand)');
 assert.equal(catalog.EVERYDAY_PICKS.length, 15, 'Must have exact 15 Everyday Picks');
 assert.equal(catalog.SEASONAL_PICKS.length, 12, 'Must have exact 12 Christmas Seasonal Picks');
-console.log('  ✓ Single Source of Truth catalog verified (16 Ready-Made, 15 Everyday, 12 Seasonal)');
+
+// Verify Petite (1-4 items) vs Grand (5-8 items) counts & every image/lid path exists on disk
+for (const sku of catalog.READY_MADE_SKUS) {
+  if (sku.size === 'petite') {
+    assert.ok(sku.itemsIncluded.length >= 1 && sku.itemsIncluded.length <= 4, `${sku.id} Petite must have 1-4 items`);
+  } else {
+    assert.ok(sku.itemsIncluded.length >= 5 && sku.itemsIncluded.length <= 8, `${sku.id} Grand must have 5-8 items`);
+  }
+  assert.ok(sku.lidImage, `${sku.id} must define a matching blank lidImage`);
+  for (const relPath of [...sku.images, sku.lidImage]) {
+    const abs = path.resolve(PROJECT_ROOT, relPath);
+    assert.ok(fs.existsSync(abs), `Missing Ready-Made image asset: ${relPath}`);
+  }
+}
+for (const item of [...catalog.EVERYDAY_PICKS, ...catalog.SEASONAL_PICKS]) {
+  const abs = path.resolve(PROJECT_ROOT, item.image);
+  assert.ok(fs.existsSync(abs), `Missing Studio item asset: ${item.image}`);
+}
+for (const sub of ['new-year', 'christmas', 'valentine', 'womens-day', 'mens-day']) {
+  const matches = catalog.READY_MADE_SKUS.filter((s) => s.occasion === 'holidays' && s.holidaySubtags.includes(sub));
+  assert.ok(matches.length >= 2, `Holiday subtag ${sub} must have Petite & Grand SKUs`);
+}
+console.log('  ✓ Single Source of Truth verified (24 Ready-Made + blank lids, 15 Everyday, 12 Seasonal — 0 missing assets)');
 
 // 2. Ready-Made +70,000đ Optional Lid Engraving vs Free Studio Lid Engraving
 const rmNoLid = catalog.calculateReadyMadePrice(379000, '');
@@ -139,22 +167,29 @@ const ret = store.submitOrderReturn({
 assert.ok(ret.returnId.startsWith('RET-'));
 console.log('  ✓ Studio capacity limits, COD checkout, Rating & strict 2-option Return verified');
 
-// 4. Cherié Moment Upload, Hashtag, Like, Save, Comment & Reply
+// 4. Cherié Moment Upload, Hashtag, Like, Save, Comment, Reply & Delete User Post
+const beforeCount = store.getState().moments.length;
 const post = store.createMomentPost({
   title: 'Holiday Unboxing',
   feeling: 'Feeling festive',
   story: 'Loved the Merry Moments box!',
   hashtag: 'Christmas'
 });
+assert.equal(store.isUserDeletableMoment(post), true, 'User-created moment must be deletable');
+assert.equal(store.isUserDeletableMoment({ id: 'mom-1' }), false, 'Seed community moment must be protected');
 store.toggleMomentLike(post.id);
 store.toggleMomentSave(post.id);
 const afterCmt = store.addMomentComment(post.id, 'Looks amazing!');
 const cmtId = afterCmt.comments[0].id;
 store.addCommentReply(post.id, cmtId, 'Thank you so much!');
 assert.equal(store.getState().moments[0].comments[0].replies.length, 1);
-console.log('  ✓ Cherié Moment hashtag upload, likes, saves, comments & replies verified');
 
-// 5. Bilingual AI Gift Assistant Engine (EN & VI + >900k Studio Fallback)
+assert.throws(() => store.deleteMomentPost('mom-1'), /Only moments you posted/);
+assert.equal(store.deleteMomentPost(post.id), true, 'User post must delete cleanly');
+assert.equal(store.getState().moments.length, beforeCount, 'Moment count must restore after deletion');
+console.log('  ✓ Cherié Moment upload, comments, replies & safe Delete Moment verified');
+
+// 5. Bilingual AI Gift Assistant Engine (EN & VI + New Holiday SKUs + >900k Studio Fallback)
 const sEn = bot.createBotSession();
 bot.processUserMessage('Birthday gift', sEn);
 bot.processUserMessage('Ready-Made Box', sEn);
@@ -162,9 +197,21 @@ const rAbove900 = bot.processUserMessage('Above 900,000 VND', sEn);
 assert.ok(rAbove900.text.includes('No Ready-Made Gift Boxes'), 'Must state no Ready-Made >900k');
 assert.ok(rAbove900.text.includes('The Gift Studio'), 'Must suggest Gift Studio >900k');
 
+const sVal = bot.createBotSession();
+bot.processUserMessage('Valentine gift', sVal);
+bot.processUserMessage('Ready-Made Box', sVal);
+const rVal = bot.processUserMessage('700k', sVal);
+assert.ok(rVal.text.includes('Sweet Moments'), 'Valentine query must recommend Sweet Moments');
+
+const sMen = bot.createBotSession();
+bot.processUserMessage("Men's Day gift", sMen);
+bot.processUserMessage('Ready-Made Box', sMen);
+const rMen = bot.processUserMessage('700k', sMen);
+assert.ok(rMen.text.includes('For Him'), "Men's Day query must recommend For Him");
+
 const sVi = bot.createBotSession();
 const rVi = bot.processUserMessage('Shop thanh toán thế nào ạ?', sVi);
 assert.ok(rVi.text.includes('COD'), 'Vietnamese COD response verified');
-console.log('  ✓ Bilingual EN/VI AI Gift Assistant & >900k Studio rule verified');
+console.log('  ✓ Bilingual EN/VI AI Gift Assistant, 5 Holiday Sub-occasions & >900k Studio rule verified');
 
-console.log('✅ ALL CHERIÉ BOX V2 UNIT TESTS PASSED!');
+console.log('✅ ALL CHERIÉ BOX V2.4 UNIT TESTS PASSED!');

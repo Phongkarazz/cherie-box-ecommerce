@@ -65,9 +65,11 @@ function parseOccasion(text = '') {
   const l = text.toLowerCase();
   if (/birthday|sinh nhật|bday/.test(l)) return 'birthday';
   if (/graduat|tốt nghiệp|ra trường/.test(l)) return 'graduation';
-  if (/christmas|xmas|noel|giáng sinh|holiday|new year|tết/.test(l)) return 'holidays';
-  if (/anniversary|valentine|kỷ niệm|người yêu|girlfriend|boyfriend|partner|bạn gái|bạn trai/.test(l)) return 'anniversary';
-  if (/mother|mom|women|mẹ|20\/10|8\/3/.test(l)) return 'mothers-day';
+  if (/valentine|anniversary|kỷ niệm|14\/2|người yêu|girlfriend|partner|bạn gái/.test(l)) return 'valentine';
+  if (/women|mother|mom|mẹ|20\/10|8\/3|phụ nữ/.test(l)) return 'womens-day';
+  if (/men's day|mens day|for him|boyfriend|bạn trai|đàn ông|nam giới|19\/11/.test(l)) return 'mens-day';
+  if (/new year|tết|năm mới|lunar/.test(l)) return 'new-year';
+  if (/christmas|xmas|noel|giáng sinh|holiday/.test(l)) return 'christmas';
   if (/event|thank|farewell|party|colleague|mentor|sự kiện|cảm ơn|chia tay|đồng nghiệp/.test(l)) return 'events';
   return null;
 }
@@ -310,10 +312,12 @@ export function processUserMessage(rawInput, session) {
 function buildRecommendations(session) {
   const { lang, occasion, preference, maxBudget } = session;
 
+  const isHolidaySub = ['christmas', 'new-year', 'valentine', 'womens-day', 'mens-day'].includes(occasion);
+
   // Special Rule (Sec 9): Budgets ABOVE 900,000 VND
   if (maxBudget > 900000) {
     const customCombo =
-      occasion === 'holidays'
+      occasion === 'christmas' || occasion === 'holidays'
         ? [
             SEASONAL_PICKS[5], // Christmas Ceramic Mug 159k
             SEASONAL_PICKS[4], // Christmas Scented Candle 149k
@@ -360,7 +364,7 @@ function buildRecommendations(session) {
   if (preference === 'custom') {
     const useGrand = maxBudget >= 560000;
     const box = useGrand ? BOX_TYPES.grand : BOX_TYPES.petite;
-    const pool = occasion === 'holidays' ? [...SEASONAL_PICKS, ...EVERYDAY_PICKS] : EVERYDAY_PICKS;
+    const pool = occasion === 'christmas' || occasion === 'holidays' ? [...SEASONAL_PICKS, ...EVERYDAY_PICKS] : EVERYDAY_PICKS;
     const picked = [];
     let running = box.basePrice;
     for (const item of pool) {
@@ -392,11 +396,10 @@ function buildRecommendations(session) {
   }
 
   // Ready-Made (or Both) within strictly <= maxBudget
-  const targetOccasion =
-    occasion === 'anniversary' || occasion === 'mothers-day' ? 'birthday' : occasion;
-
   let eligible = READY_MADE_SKUS.filter((s) => s.price <= maxBudget);
-  const matchingOccasion = eligible.filter((s) => s.occasion === targetOccasion);
+  const matchingOccasion = isHolidaySub
+    ? eligible.filter((s) => (s.holidaySubtags || []).includes(occasion))
+    : eligible.filter((s) => s.occasion === occasion);
   const finalPicks = (matchingOccasion.length ? matchingOccasion : eligible)
     .sort((a, b) => b.price - a.price)
     .slice(0, 3);

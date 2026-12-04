@@ -8,6 +8,8 @@
 import {
   getState,
   createMomentPost,
+  deleteMomentPost,
+  isUserDeletableMoment,
   toggleMomentLike,
   toggleMomentSave,
   addMomentComment,
@@ -24,6 +26,63 @@ let activeHashtag = params.get('filter') === 'saved' ? '__SAVED__' : 'All';
 let activePostId = params.get('post') || null;
 let uploadedPhotoDataUrl = '';
 let openReplyCommentId = null;
+let pendingDeletePostId = null;
+
+function ensureDeleteConfirmModal() {
+  let modal = document.getElementById('delete-moment-confirm-modal');
+  if (modal) return modal;
+  modal = document.createElement('div');
+  modal.id = 'delete-moment-confirm-modal';
+  modal.className = 'modal-backdrop';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'delete-moment-modal-title');
+  modal.innerHTML = `
+    <div class="modal-card" style="max-width:410px;">
+      <button type="button" class="modal-close-btn" id="close-delete-moment-modal" aria-label="Close">✕</button>
+      <h2 class="modal-title" id="delete-moment-modal-title" style="font-size:1.55rem;">Delete this moment?</h2>
+      <p class="modal-subtitle" style="margin-bottom:1.25rem; font-size:var(--text-sm);">
+        Are you sure you want to remove this moment from Cherié Moment? This action cannot be undone.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" class="btn btn-secondary btn-sm" id="cancel-delete-moment-btn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirm-delete-moment-btn">Delete Moment</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const closeModal = () => {
+    pendingDeletePostId = null;
+    modal.classList.remove('open');
+  };
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  modal.querySelector('#close-delete-moment-modal')?.addEventListener('click', closeModal);
+  modal.querySelector('#cancel-delete-moment-btn')?.addEventListener('click', closeModal);
+  modal.querySelector('#confirm-delete-moment-btn')?.addEventListener('click', () => {
+    if (!pendingDeletePostId) return;
+    try {
+      const removedId = pendingDeletePostId;
+      deleteMomentPost(removedId);
+      if (activePostId === removedId) activePostId = null;
+      closeModal();
+      showToast('Your moment has been deleted.');
+      renderMomentPage();
+    } catch (err) {
+      closeModal();
+      showToast(err.message);
+    }
+  });
+  return modal;
+}
+
+function requestDeleteMoment(postId) {
+  pendingDeletePostId = postId;
+  const modal = ensureDeleteConfirmModal();
+  modal.classList.add('open');
+}
 
 function getFilteredMoments(state) {
   if (activeHashtag === '__SAVED__') {
@@ -98,7 +157,9 @@ function renderFeedGridView(mount, state) {
             : `<div class="moments-cards-grid">
                 ${filtered
                   .map(
-                    (post) => `
+                    (post) => {
+                      const canDelete = isUserDeletableMoment(post);
+                      return `
                     <article class="moment-card">
                       <div class="moment-card-photo">
                         <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" loading="lazy" />
@@ -119,10 +180,18 @@ function renderFeedGridView(mount, state) {
                             🔖 ${post.saves}
                           </button>
                         </div>
-                        <button type="button" class="btn btn-secondary btn-sm" data-open-post="${escapeHtml(post.id)}">View</button>
+                        <div class="moment-card-actions">
+                          ${
+                            canDelete
+                              ? `<button type="button" class="btn btn-danger-ghost btn-sm" data-delete-post="${escapeHtml(post.id)}" title="Delete this moment" aria-label="Delete moment">Delete</button>`
+                              : ''
+                          }
+                          <button type="button" class="btn btn-primary btn-sm" data-open-post="${escapeHtml(post.id)}">View</button>
+                        </div>
                       </div>
                     </article>
-                  `
+                  `;
+                    }
                   )
                   .join('')}
               </div>`
@@ -160,6 +229,12 @@ function renderFeedGridView(mount, state) {
     });
   });
 
+  mount.querySelectorAll('[data-delete-post]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      requestDeleteMoment(btn.dataset.deletePost);
+    });
+  });
+
   document.getElementById('empty-upload-btn')?.addEventListener('click', openUploadModal);
 }
 
@@ -169,6 +244,7 @@ function renderPostDetailView(mount, state, post) {
   const idx = all.findIndex((m) => m.id === post.id);
   const prevPost = all[(idx - 1 + all.length) % all.length];
   const nextPost = all[(idx + 1) % all.length];
+  const canDelete = isUserDeletableMoment(post);
 
   mount.innerHTML = `
     <div style="max-width:900px; margin:0 auto;">
@@ -199,7 +275,12 @@ function renderPostDetailView(mount, state, post) {
               <span class="pill-chip active">#${escapeHtml(post.hashtag)}</span>
             </div>
 
-            <div style="margin-top:auto; display:flex; justify-content:flex-end; gap:0.75rem;">
+            <div style="margin-top:auto; display:flex; justify-content:flex-end; flex-wrap:wrap; gap:0.6rem;">
+              ${
+                canDelete
+                  ? `<button type="button" class="btn btn-danger-ghost btn-sm" id="detail-delete-btn">Delete Moment</button>`
+                  : ''
+              }
               <button type="button" class="btn ${post.likedByMe ? 'btn-primary' : 'btn-secondary'} btn-sm" id="detail-like-btn">
                 ${post.likedByMe ? '♥' : '♡'} ${post.likes}
               </button>
@@ -286,6 +367,9 @@ function renderPostDetailView(mount, state, post) {
     renderMomentPage();
   });
 
+  document.getElementById('detail-delete-btn')?.addEventListener('click', () => {
+    requestDeleteMoment(post.id);
+  });
   document.getElementById('detail-like-btn')?.addEventListener('click', () => {
     toggleMomentLike(post.id);
     renderMomentPage();

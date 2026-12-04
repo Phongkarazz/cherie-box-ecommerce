@@ -106,9 +106,9 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
   - *Ready-Made Gift Box:* Fixed listed price (already includes box + curated items; never double-charge Base Box Price).
   - *Customizable Gift Box (The Gift Studio):* `Total = Base Box Price + Σ(Item Price × Item Quantity) + Customization Fees`.
 
-### 5.2 Ready-Made Gift Boxes (16 Official SKUs across 4 Occasions)
+### 5.2 Ready-Made Gift Boxes (24 Official SKUs across 4 Main Occasions & 5 Holidays)
 
-> Ready-Made Gift Boxes are pre-arranged; customers choose `Petite` or `Grand` size (and may optionally add lid name engraving and a greeting card message), but cannot swap individual items inside.
+> Ready-Made Gift Boxes are pre-arranged; customers choose `Petite` (`1–4 items`) or `Grand` (`5–8 items`) size and may optionally add live lid name engraving on a color-matched blank box lid (`+70,000 VND`) and a free greeting card message, but cannot swap individual items inside.
 
 | Occasion | Box Name | Size | Included Items | Price (VND) | Christmas Promo Tag |
 | :--- | :--- | :---: | :--- | ---: | :---: |
@@ -124,6 +124,14 @@ During cross-audit of `specific.docx` and `chatbot.docx`, several inconsistencie
 | **Holidays** *(Christmas)* | Merry Moments | Grand | Christmas Scented Candle, Christmas Chocolate Tin, Mini Snowman Plushie, Christmas Tree Ornament Set, Christmas Ceramic Mug | 679,000đ | Eligible (up to 20% off selected) |
 | **Holidays** *(Christmas)* | Cozy Christmas | Petite | Hot Cocoa Kit, Candy Cane, Gingerbread Man Cookies | 319,000đ | Eligible (up to 20% off selected) |
 | **Holidays** *(Christmas)* | Cozy Christmas | Grand | Hot Cocoa Kit, Candy Cane, Gingerbread Man Cookies, Christmas Scented Candle, Mini Snow Globe, Christmas Stocking | 719,000đ | Eligible (up to 20% off selected) |
+| **Holidays** *(New Year)* | New Beginnings | Petite | Butter Cookies, Mini Candy Jar, Chocolate Box | 329,000đ | — |
+| **Holidays** *(New Year)* | New Beginnings | Grand | Butter Cookies, Mini Candy Jar, Chocolate Box, Reed Diffuser, Ceramic Mug | 649,000đ | — |
+| **Holidays** *(Valentine)* | Sweet Moments | Petite | Scented Candle, Chocolate Box, Mini Plushie | 399,000đ | — |
+| **Holidays** *(Valentine)* | Sweet Moments | Grand | Scented Candle, Chocolate Box, Mini Plushie, Reed Diffuser, Butter Cookies | 699,000đ | — |
+| **Holidays** *(Women's Day)* | Her Moment | Petite | Hand Cream, Scented Candle, Hair Claw Clip | 359,000đ | — |
+| **Holidays** *(Women's Day)* | Her Moment | Grand | Hand Cream, Scented Candle, Hair Claw Clip, Chocolate Box, Ceramic Mug | 629,000đ | — |
+| **Holidays** *(Men's Day)* | For Him | Petite | Tumbler, Mini Notebook, Butter Cookies | 399,000đ | — |
+| **Holidays** *(Men's Day)* | For Him | Grand | Tumbler, Reed Diffuser, Ceramic Mug, Chocolate Box, Decorative Keychain | 699,000đ | — |
 | **Events** | Little Celebration | Petite | Mini Room Spray, Butter Cookies, Decorative Keychain | 299,000đ | — |
 | **Events** | Little Celebration | Grand | Mini Room Spray, Ceramic Mug, Butter Cookies, Chocolate Box, Decorative Keychain | 579,000đ | — |
 | **Events** | Thank You | Petite | Hand Cream, Chocolate Box, Decorative Keychain | 309,000đ | — |

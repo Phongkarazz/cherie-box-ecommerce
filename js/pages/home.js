@@ -27,7 +27,7 @@ if (bsTrack) {
           <div class="product-card-badge-slot">
             ${sku.badge ? `<span class="badge ${sku.badge === 'Sale' ? 'badge-sale' : 'badge-bestseller'}">${escapeHtml(sku.badge)}</span>` : ''}
           </div>
-          <img src="${escapeHtml(sku.images[0])}" alt="${escapeHtml(sku.name)} (${escapeHtml(sku.sizeLabel)})" loading="lazy" />
+          <img src="${escapeHtml(sku.images[0])}" alt="${escapeHtml(sku.name)} (${escapeHtml(sku.sizeLabel)})" />
         </a>
         <div class="product-card-body">
           <span class="product-card-kicker">${escapeHtml(sku.occasionLabel)} • ${escapeHtml(sku.sizeLabel)}</span>
@@ -197,7 +197,7 @@ if (occGrid) {
     (occ) => `
       <a href="./shop.html?occasion=${encodeURIComponent(occ.id)}" class="occasion-card">
         <div class="occasion-card-media">
-          <img src="${escapeHtml(occ.image)}" alt="${escapeHtml(occ.name)} Gift Boxes" loading="lazy" />
+          <img src="${escapeHtml(occ.image)}" alt="${escapeHtml(occ.name)} Gift Boxes" />
         </div>
         <div class="occasion-card-body">
           <h3>${escapeHtml(occ.cardTitle.toUpperCase())}</h3>

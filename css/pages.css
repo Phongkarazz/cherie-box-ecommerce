@@ -5,6 +5,18 @@
 .section { padding-block: clamp(2.4rem, 4.5vw, 4rem); }
 .section-sand { background: var(--bg-sand); }
 
+/* Equalized 4 Home Horizontal Bands ("4 lines" match in width, rhythm & desktop height) */
+.home-band {
+  min-height: 635px;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(2.5rem, 3.6vw, 3.1rem);
+}
+
+.home-band > .container {
+  width: 100%;
+}
+
 .section-heading-row {
   display: flex;
   align-items: flex-end;
@@ -181,7 +193,7 @@
   overflow-x: auto;
   scroll-behavior: smooth;
   scrollbar-width: none;
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.25rem;
 }
 
 .bestsellers-viewport::-webkit-scrollbar { display: none; }
@@ -189,15 +201,15 @@
 .bestsellers-track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 3rem) / 4);
-  gap: 1rem;
+  grid-auto-columns: calc((100% - 3.75rem) / 4);
+  gap: 1.25rem;
 }
 
 /* 2. New For Christmas Split Promo + Fast Sliding Track */
 .christmas-promo-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.25fr;
-  gap: 2.25rem;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 2.5rem;
   align-items: center;
 }
 
@@ -276,24 +288,35 @@
   flex-shrink: 0;
 }
 
-/* 3. Create Your "Moment" Banner */
+/* 3. Create Your "Moment" Banner — Balanced 2-Column Match to New For Christmas */
 .moment-banner-strip {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.65rem 2.15rem;
+  padding: 1.75rem 2.25rem;
   display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 2rem;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 2.5rem;
   align-items: center;
   box-shadow: var(--shadow-sm);
 }
 
-.moment-banner-strip img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+.moment-banner-media {
   border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.moment-banner-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.moment-banner-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 /* 4. Shop By Occasion 4 Cards */
@@ -364,8 +387,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 1.25rem;
-  position: sticky;
-  top: 120px;
+  position: static;
 }
 
 .sidebar-heading {
@@ -556,7 +578,82 @@
 
 .stage-dot.active { background: var(--brand-primary); }
 
-/* Signature Fixed Ivory Box & Burgundy Ribbon Lid Mockup */
+/* Color-Matched Real Blank Box Lid Photo + Live Engraved Recipient Name */
+.lid-photo-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bg-sand);
+}
+
+.lid-stage-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lid-photo-engraving-overlay {
+  position: absolute;
+  inset: 22% 16% 18% 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0.75rem;
+}
+
+.lid-engraved-live-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  max-width: 100%;
+  word-break: break-word;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.lid-engraved-live-name.is-placeholder {
+  opacity: 0.66;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+
+.lid-photo-stage.tone-gold .lid-engraved-live-name {
+  color: #F3DC9E;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.42), 0 0 1px rgba(255, 240, 195, 0.7);
+}
+
+.lid-photo-stage.tone-burgundy .lid-engraved-live-name {
+  color: #6E2331;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.lid-photo-caption {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(251, 247, 242, 0.92);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Signature Fixed Ivory Box & Burgundy Ribbon Lid Mockup (Gift Studio) */
 .signature-lid-canvas {
   width: 82%;
   height: 82%;
@@ -806,13 +903,18 @@
 .studio-item-img-box {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: var(--bg-sand);
+  background: #F7F1E9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
 }
 
 .studio-item-img-box img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  border-radius: 6px;
 }
 
 .tile-corner-btn {
@@ -861,15 +963,14 @@
   font-weight: 700;
 }
 
-/* Right Sticky 'Your Gift Box' Panel */
+/* Right 'Your Gift Box' Panel — Scrolls Naturally Together With Select Items */
 .your-gift-box-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   padding: 1.25rem;
-  position: sticky;
-  top: 118px;
-  margin-bottom: 3.5rem;
+  position: static;
+  margin-bottom: 1.5rem;
 }
 
 .open-box-interior-tray {
@@ -899,7 +1000,8 @@
 .tray-mini-item img {
   width: 100%;
   aspect-ratio: 1 / 1;
-  object-fit: cover;
+  object-fit: contain;
+  background: #F7F1E9;
   border-radius: 3px;
 }
 
@@ -1011,6 +1113,24 @@
   flex-direction: column;
   gap: 0.75rem;
   box-shadow: var(--shadow-xs);
+}
+
+.moment-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.btn-danger-ghost {
+  background-color: transparent;
+  color: #A42735;
+  border: 1px solid rgba(164, 39, 53, 0.38);
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background-color: #FDF0F1;
+  border-color: #A42735;
+  color: #7D1B26;
 }
 
 .moment-card-photo {
@@ -1416,6 +1536,9 @@
 }
 
 @media (max-width: 960px) {
+  .home-band {
+    min-height: auto;
+  }
   .home-hero-grid,
   .christmas-promo-grid,
   .moment-banner-strip,

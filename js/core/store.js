@@ -623,6 +623,13 @@ export function submitOrderReturn({ orderId, reason, mediaAttached, mediaName = 
    Cherié Moment Community Feed (Hashtags, Upload, Likes, Saves, Replies)
    ========================================================================== */
 
+const SEED_MOMENT_IDS = new Set(INITIAL_MOMENTS.map((m) => m.id));
+
+export function isUserDeletableMoment(post) {
+  if (!post || !post.id) return false;
+  return Boolean(post.isUserCreated) || !SEED_MOMENT_IDS.has(post.id);
+}
+
 export function createMomentPost({ title, feeling, story, hashtag, image }) {
   const state = getState();
   const cleanStory = (story || '').trim();
@@ -643,6 +650,7 @@ export function createMomentPost({ title, feeling, story, hashtag, image }) {
     saves: 0,
     likedByMe: true,
     savedByMe: false,
+    isUserCreated: true,
     createdAt: 'Just now',
     comments: []
   };
@@ -653,6 +661,19 @@ export function createMomentPost({ title, feeling, story, hashtag, image }) {
   state.moments.unshift(newPost);
   saveState(state);
   return newPost;
+}
+
+export function deleteMomentPost(postId) {
+  const state = getState();
+  const idx = state.moments.findIndex((m) => m.id === postId);
+  if (idx === -1) return false;
+  const target = state.moments[idx];
+  if (!isUserDeletableMoment(target)) {
+    throw new Error('Only moments you posted can be deleted.');
+  }
+  state.moments.splice(idx, 1);
+  saveState(state);
+  return true;
 }
 
 export function toggleMomentLike(postId) {

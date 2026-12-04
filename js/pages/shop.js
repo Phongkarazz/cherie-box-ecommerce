@@ -88,12 +88,9 @@ function renderShop() {
 
   let filtered = READY_MADE_SKUS.filter((sku) => {
     if (selectedOccasion !== 'all' && sku.occasion !== selectedOccasion) {
-      // Allow cross-matched holiday subtag items if browsing Holidays with Valentine/Women's/Men's
-      if (!(selectedOccasion === 'holidays' && selectedHolidaySub !== 'all' && sku.holidaySubtags.includes(selectedHolidaySub))) {
-        return false;
-      }
+      return false;
     }
-    if (selectedHolidaySub !== 'all' && !sku.holidaySubtags.includes(selectedHolidaySub)) {
+    if (selectedHolidaySub !== 'all' && !(sku.holidaySubtags || []).includes(selectedHolidaySub)) {
       return false;
     }
     if (selectedBoxes.size > 0 && !selectedBoxes.has(sku.size)) {

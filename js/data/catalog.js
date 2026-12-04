@@ -54,28 +54,28 @@ export const OCCASIONS = [
     name: 'Holidays',
     cardTitle: 'Holiday',
     description: 'Festive collections for Christmas, New Year, Valentine’s Day, Women’s Day, and Men’s Day.',
-    image: './assets/images/christmas-merry-box.jpg'
+    image: './assets/images/ready-made/merry-moments-grand.jpg'
   },
   {
     id: 'birthday',
     name: 'Birthday',
     cardTitle: 'Birthday',
     description: 'Cheerful, heartfelt curations crafted to celebrate another wonderful year.',
-    image: './assets/images/birthday-bliss-box.jpg'
+    image: './assets/images/ready-made/birthday-bliss-grand.jpg'
   },
   {
     id: 'graduation',
     name: 'Graduation',
     cardTitle: 'Graduation',
     description: 'Encouraging, practical keepsakes honoring academic milestones and new chapters.',
-    image: './assets/images/grad-gift-box.jpg'
+    image: './assets/images/ready-made/the-next-chapter-grand.jpg'
   },
   {
     id: 'events',
     name: 'Events',
     cardTitle: 'Events',
     description: 'Polished, versatile gift boxes for farewells, club gatherings, parties, and thank-you gestures.',
-    image: './assets/images/corp-vip-box.jpg'
+    image: './assets/images/ready-made/thank-you-grand.jpg'
   }
 ];
 
@@ -98,7 +98,7 @@ export const EVERYDAY_CATEGORIES = [
 ];
 
 /* ==========================================================================
-   2.7 Everyday Picks (15 Verified Individual Items)
+   2.7 Everyday Picks (15 Verified Individual Items — Official Drive Photos)
    ========================================================================== */
 export const EVERYDAY_PICKS = [
   {
@@ -109,7 +109,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Candles & Fragrance',
     description: 'A scented candle for a relaxing atmosphere.',
     price: 129000,
-    image: './assets/images/comp-soy-candle.jpg'
+    image: './assets/images/everyday/scented-candle.jpg'
   },
   {
     id: 'ep-room-spray',
@@ -119,7 +119,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Candles & Fragrance',
     description: 'A compact room spray with a refreshing fragrance.',
     price: 99000,
-    image: './assets/images/new-aroma-box.jpg'
+    image: './assets/images/everyday/mini-room-spray.jpg'
   },
   {
     id: 'ep-reed-diffuser',
@@ -129,7 +129,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Candles & Fragrance',
     description: 'A decorative diffuser for a pleasant room fragrance.',
     price: 159000,
-    image: './assets/images/new-aroma-box.jpg'
+    image: './assets/images/everyday/reed-diffuser.jpg'
   },
   {
     id: 'ep-hand-cream',
@@ -139,7 +139,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Beauty & Self-care',
     description: 'A moisturizing hand cream for everyday care.',
     price: 89000,
-    image: './assets/images/birthday-bliss-box.jpg'
+    image: './assets/images/everyday/hand-cream.jpg'
   },
   {
     id: 'ep-lip-balm',
@@ -149,7 +149,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Beauty & Self-care',
     description: 'A nourishing lip balm for soft lips.',
     price: 69000,
-    image: './assets/images/holiday-rose-box.jpg'
+    image: './assets/images/everyday/lip-balm.jpg'
   },
   {
     id: 'ep-sheet-mask',
@@ -159,7 +159,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Beauty & Self-care',
     description: 'A set of facial masks for skincare routines.',
     price: 79000,
-    image: './assets/images/new-aroma-box.jpg'
+    image: './assets/images/everyday/sheet-mask-set.jpg'
   },
   {
     id: 'ep-ceramic-mug',
@@ -169,7 +169,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Lifestyle',
     description: 'A minimalist ceramic mug for daily use.',
     price: 139000,
-    image: './assets/images/corp-vip-box.jpg'
+    image: './assets/images/everyday/ceramic-mug.jpg'
   },
   {
     id: 'ep-mini-notebook',
@@ -179,7 +179,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Lifestyle',
     description: 'A compact notebook for notes and daily thoughts.',
     price: 79000,
-    image: './assets/images/corp-event-box.jpg'
+    image: './assets/images/everyday/mini-notebook.jpg'
   },
   {
     id: 'ep-tumbler',
@@ -189,7 +189,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Lifestyle',
     description: 'A reusable tumbler for everyday drinks.',
     price: 189000,
-    image: './assets/images/comp-engraved-tumbler.jpg'
+    image: './assets/images/everyday/tumbler.jpg'
   },
   {
     id: 'ep-chocolate-box',
@@ -199,7 +199,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Sweets & Treats',
     description: 'A small box of assorted chocolates.',
     price: 119000,
-    image: './assets/images/hero-showcase.jpg'
+    image: './assets/images/everyday/chocolate-box.jpg'
   },
   {
     id: 'ep-butter-cookies',
@@ -209,7 +209,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Sweets & Treats',
     description: 'A box of classic buttery cookies.',
     price: 99000,
-    image: './assets/images/festive-tea-box.jpg'
+    image: './assets/images/everyday/butter-cookies.jpg'
   },
   {
     id: 'ep-candy-jar',
@@ -219,7 +219,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Sweets & Treats',
     description: 'A small jar filled with assorted candies.',
     price: 69000,
-    image: './assets/images/holiday-rose-box.jpg'
+    image: './assets/images/everyday/mini-candy-jar.jpg'
   },
   {
     id: 'ep-mini-plushie',
@@ -229,7 +229,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Little Extras',
     description: 'A cute plush accessory for a thoughtful gift.',
     price: 109000,
-    image: './assets/images/comp-grad-bear.jpg'
+    image: './assets/images/everyday/mini-plushie.jpg'
   },
   {
     id: 'ep-keychain',
@@ -239,7 +239,7 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Little Extras',
     description: 'A small decorative keychain for everyday use.',
     price: 59000,
-    image: './assets/images/grad-keepsake-set.jpg'
+    image: './assets/images/everyday/decorative-keychain.jpg'
   },
   {
     id: 'ep-hair-clip',
@@ -249,12 +249,12 @@ export const EVERYDAY_PICKS = [
     categoryLabel: 'Little Extras',
     description: 'A stylish hair accessory for everyday use.',
     price: 69000,
-    image: './assets/images/comp-silk-bouquet.jpg'
+    image: './assets/images/everyday/hair-claw-clip.jpg'
   }
 ];
 
 /* ==========================================================================
-   2.8 Seasonal Picks — Christmas Collection (12 Verified Festive Items)
+   2.8 Seasonal Picks — Christmas Collection (12 Verified Items — Drive PNGs)
    ========================================================================== */
 export const SEASONAL_PICKS = [
   {
@@ -265,7 +265,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'Traditional red-and-white peppermint candy canes.',
     price: 39000,
-    image: './assets/images/christmas-merry-box.jpg'
+    image: './assets/images/seasonal/01-candy-cane.png'
   },
   {
     id: 'sp-gingerbread',
@@ -275,7 +275,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'Festive gingerbread cookies shaped like little people.',
     price: 109000,
-    image: './assets/images/festive-tea-box.jpg'
+    image: './assets/images/seasonal/02-gingerbread-man-cookies.png'
   },
   {
     id: 'sp-choco-tin',
@@ -285,7 +285,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'Assorted chocolates packaged in a festive Christmas tin.',
     price: 139000,
-    image: './assets/images/christmas-merry-box.jpg'
+    image: './assets/images/seasonal/03-christmas-chocolate-tin.png'
   },
   {
     id: 'sp-hot-cocoa',
@@ -295,7 +295,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A cozy hot chocolate set with cocoa powder and marshmallows.',
     price: 129000,
-    image: './assets/images/festive-tea-box.jpg'
+    image: './assets/images/seasonal/04-hot-cocoa-kit.png'
   },
   {
     id: 'sp-xmas-candle',
@@ -305,7 +305,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A festive candle with a warm, cozy Christmas fragrance.',
     price: 149000,
-    image: './assets/images/comp-soy-candle.jpg'
+    image: './assets/images/seasonal/05-christmas-scented-candle.png'
   },
   {
     id: 'sp-xmas-mug',
@@ -315,7 +315,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A ceramic mug featuring a festive Christmas design.',
     price: 159000,
-    image: './assets/images/christmas-merry-box.jpg'
+    image: './assets/images/seasonal/06-christmas-ceramic-mug.png'
   },
   {
     id: 'sp-santa-plush',
@@ -325,7 +325,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A soft miniature Santa Claus plush toy.',
     price: 119000,
-    image: './assets/images/comp-grad-bear.jpg'
+    image: './assets/images/seasonal/07-mini-santa-plushie.png'
   },
   {
     id: 'sp-snowman-plush',
@@ -335,7 +335,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A cute miniature snowman plush toy.',
     price: 119000,
-    image: './assets/images/christmas-merry-box.jpg'
+    image: './assets/images/seasonal/08-mini-snowman-plushie.png'
   },
   {
     id: 'sp-snow-globe',
@@ -345,7 +345,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A decorative snow globe featuring a winter scene.',
     price: 149000,
-    image: './assets/images/holiday-rose-box.jpg'
+    image: './assets/images/seasonal/09-mini-snow-globe.png'
   },
   {
     id: 'sp-stocking',
@@ -355,7 +355,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A decorative Christmas stocking for small gifts and treats.',
     price: 79000,
-    image: './assets/images/festive-tea-box.jpg'
+    image: './assets/images/seasonal/10-christmas-stocking.png'
   },
   {
     id: 'sp-ornaments',
@@ -365,7 +365,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A small set of festive Christmas tree ornaments.',
     price: 89000,
-    image: './assets/images/christmas-merry-box.jpg'
+    image: './assets/images/seasonal/11-christmas-tree-ornament-set.png'
   },
   {
     id: 'sp-reindeer-keychain',
@@ -375,7 +375,7 @@ export const SEASONAL_PICKS = [
     categoryLabel: 'Christmas Collection',
     description: 'A festive keychain featuring a reindeer design.',
     price: 79000,
-    image: './assets/images/grad-keepsake-set.jpg'
+    image: './assets/images/seasonal/12-reindeer-keychain.png'
   }
 ];
 
@@ -386,16 +386,20 @@ export const STUDIO_ITEMS_BY_ID = Object.fromEntries(
 );
 
 /* ==========================================================================
-   2.6 Ready-Made Gift Boxes (16 Verified SKUs = 8 Designs × Petite & Grand)
+   2.6 Ready-Made Gift Boxes (24 Verified SKUs = 12 Designs × Petite & Grand)
+   Petite: 1–4 items | Grand: 5–8 items
+   Every SKU includes a clean blank-lid product photo + matching blank lid
+   asset (lidImage) for live recipient name engraving on the Box Lid tab.
    ========================================================================== */
 export const READY_MADE_SKUS = [
+  /* --- BIRTHDAY (4 SKUs) --- */
   {
     id: 'birthday-bliss-petite',
     designId: 'birthday-bliss',
     name: 'Birthday Bliss',
     occasion: 'birthday',
     occasionLabel: 'Birthday',
-    holidaySubtags: ['valentine', 'womens-day'],
+    holidaySubtags: [],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 379000,
@@ -404,10 +408,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Scented Candle', 'Hand Cream', 'Chocolate Box'],
     summary: 'A cheerful, relaxing birthday gesture pairing soothing fragrance, hand care, and artisan chocolates.',
+    lidImage: './assets/images/lids/lid-lavender.jpg',
+    lidLabel: 'Pastel Lavender Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
     images: [
-      './assets/images/birthday-bliss-box.jpg',
-      './assets/images/comp-soy-candle.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/birthday-bliss-petite.jpg',
+      './assets/images/lids/lid-lavender.jpg'
     ]
   },
   {
@@ -416,7 +422,7 @@ export const READY_MADE_SKUS = [
     name: 'Birthday Bliss',
     occasion: 'birthday',
     occasionLabel: 'Birthday',
-    holidaySubtags: ['valentine', 'womens-day'],
+    holidaySubtags: [],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 649000,
@@ -425,10 +431,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Scented Candle', 'Hand Cream', 'Ceramic Mug', 'Chocolate Box', 'Mini Plushie'],
     summary: 'Our signature complete birthday box filled with five warm, pampering favorites.',
+    lidImage: './assets/images/lids/lid-blush-pink.jpg',
+    lidLabel: 'Blush Pink Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
     images: [
-      './assets/images/birthday-bliss-box.jpg',
-      './assets/images/hero-showcase.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/birthday-bliss-grand.jpg',
+      './assets/images/lids/lid-blush-pink.jpg'
     ]
   },
   {
@@ -437,7 +445,7 @@ export const READY_MADE_SKUS = [
     name: 'Sweet Celebration',
     occasion: 'birthday',
     occasionLabel: 'Birthday',
-    holidaySubtags: ['valentine'],
+    holidaySubtags: [],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 339000,
@@ -445,11 +453,13 @@ export const READY_MADE_SKUS = [
     isBestSeller: false,
     isNew: true,
     itemsIncluded: ['Mini Plushie', 'Chocolate Box', 'Mini Candy Jar'],
-    summary: 'A playful, sweet trio designed to bring an instant smile on birthdays and anniversaries.',
+    summary: 'A playful, sweet trio designed to bring an instant smile on birthdays and celebrations.',
+    lidImage: './assets/images/lids/lid-cream-blue.jpg',
+    lidLabel: 'Soft Cream & Powder Blue Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
     images: [
-      './assets/images/holiday-rose-box.jpg',
-      './assets/images/comp-grad-bear.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/sweet-celebration-petite.jpg',
+      './assets/images/lids/lid-cream-blue.jpg'
     ]
   },
   {
@@ -458,7 +468,7 @@ export const READY_MADE_SKUS = [
     name: 'Sweet Celebration',
     occasion: 'birthday',
     occasionLabel: 'Birthday',
-    holidaySubtags: ['valentine', 'womens-day'],
+    holidaySubtags: [],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 629000,
@@ -467,19 +477,23 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Scented Candle', 'Ceramic Mug', 'Chocolate Box', 'Mini Plushie', 'Hair Claw Clip'],
     summary: 'An elevated celebration box blending cozy lifestyle keepsakes with sweet treats.',
+    lidImage: './assets/images/lids/lid-lavender.jpg',
+    lidLabel: 'Pastel Lavender Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
     images: [
-      './assets/images/holiday-rose-box.jpg',
-      './assets/images/birthday-bliss-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/sweet-celebration-grand.jpg',
+      './assets/images/lids/lid-lavender.jpg'
     ]
   },
+
+  /* --- GRADUATION (4 SKUs) --- */
   {
     id: 'the-next-chapter-petite',
     designId: 'the-next-chapter',
     name: 'The Next Chapter',
     occasion: 'graduation',
     occasionLabel: 'Graduation',
-    holidaySubtags: ['mens-day'],
+    holidaySubtags: [],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 359000,
@@ -488,10 +502,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Ceramic Mug', 'Mini Notebook', 'Butter Cookies'],
     summary: 'Encouraging, practical essentials for graduates stepping into their exciting new chapter.',
+    lidImage: './assets/images/lids/lid-navy-burgundy.jpg',
+    lidLabel: 'Deep Navy Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/grad-gift-box.jpg',
-      './assets/images/corp-event-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/the-next-chapter-petite.jpg',
+      './assets/images/lids/lid-navy-burgundy.jpg'
     ]
   },
   {
@@ -509,10 +525,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Ceramic Mug', 'Mini Notebook', 'Scented Candle', 'Hand Cream', 'Butter Cookies'],
     summary: 'A generous graduation keepsake set pairing daily desk companions with calming self-care.',
+    lidImage: './assets/images/lids/lid-navy-burgundy.jpg',
+    lidLabel: 'Deep Navy Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/grad-gift-box.jpg',
-      './assets/images/comp-soy-candle.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/the-next-chapter-grand.jpg',
+      './assets/images/lids/lid-navy-burgundy.jpg'
     ]
   },
   {
@@ -521,7 +539,7 @@ export const READY_MADE_SKUS = [
     name: 'Bright Beginnings',
     occasion: 'graduation',
     occasionLabel: 'Graduation',
-    holidaySubtags: ['mens-day'],
+    holidaySubtags: [],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 409000,
@@ -530,10 +548,12 @@ export const READY_MADE_SKUS = [
     isNew: true,
     itemsIncluded: ['Tumbler', 'Mini Notebook', 'Butter Cookies'],
     summary: 'Built for busy new beginnings with an insulated tumbler, daily notebook, and buttery treats.',
+    lidImage: './assets/images/lids/lid-navy-burgundy.jpg',
+    lidLabel: 'Deep Navy Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/grad-keepsake-set.jpg',
-      './assets/images/comp-engraved-tumbler.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/bright-beginnings-petite.jpg',
+      './assets/images/lids/lid-navy-burgundy.jpg'
     ]
   },
   {
@@ -542,7 +562,7 @@ export const READY_MADE_SKUS = [
     name: 'Bright Beginnings',
     occasion: 'graduation',
     occasionLabel: 'Graduation',
-    holidaySubtags: ['mens-day'],
+    holidaySubtags: [],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 709000,
@@ -551,19 +571,23 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Tumbler', 'Mini Notebook', 'Scented Candle', 'Hand Cream', 'Butter Cookies', 'Decorative Keychain'],
     summary: 'Our most comprehensive six-piece milestone collection celebrating academic achievement.',
+    lidImage: './assets/images/lids/lid-navy-burgundy.jpg',
+    lidLabel: 'Deep Navy Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/grad-keepsake-set.jpg',
-      './assets/images/grad-gift-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/bright-beginnings-grand.jpg',
+      './assets/images/lids/lid-navy-burgundy.jpg'
     ]
   },
+
+  /* --- HOLIDAYS: CHRISTMAS (4 SKUs) --- */
   {
     id: 'merry-moments-petite',
     designId: 'merry-moments',
     name: 'Merry Moments',
     occasion: 'holidays',
     occasionLabel: 'Holidays',
-    holidaySubtags: ['christmas', 'new-year'],
+    holidaySubtags: ['christmas'],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 399000,
@@ -573,10 +597,12 @@ export const READY_MADE_SKUS = [
     isNew: true,
     itemsIncluded: ['Christmas Scented Candle', 'Christmas Chocolate Tin', 'Christmas Tree Ornament Set'],
     summary: 'Festive winter aromatics, holiday chocolates, and keepsake tree ornaments wrapped in burgundy silk.',
+    lidImage: './assets/images/lids/lid-forest-green.jpg',
+    lidLabel: 'Forest Green Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/christmas-merry-box.jpg',
-      './assets/images/festive-tea-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/merry-moments-petite.jpg',
+      './assets/images/lids/lid-forest-green.jpg'
     ]
   },
   {
@@ -585,7 +611,7 @@ export const READY_MADE_SKUS = [
     name: 'Merry Moments',
     occasion: 'holidays',
     occasionLabel: 'Holidays',
-    holidaySubtags: ['christmas', 'new-year'],
+    holidaySubtags: ['christmas'],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 679000,
@@ -595,10 +621,12 @@ export const READY_MADE_SKUS = [
     isNew: true,
     itemsIncluded: ['Christmas Scented Candle', 'Christmas Chocolate Tin', 'Mini Snowman Plushie', 'Christmas Tree Ornament Set', 'Christmas Ceramic Mug'],
     summary: 'The flagship Christmas celebration box brimming with five joyful seasonal treasures.',
+    lidImage: './assets/images/lids/lid-crimson-gold.jpg',
+    lidLabel: 'Crimson Red Blank Lid • Champagne Gold Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/christmas-merry-box.jpg',
-      './assets/images/hero-showcase.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/merry-moments-grand.jpg',
+      './assets/images/lids/lid-crimson-gold.jpg'
     ]
   },
   {
@@ -607,7 +635,7 @@ export const READY_MADE_SKUS = [
     name: 'Cozy Christmas',
     occasion: 'holidays',
     occasionLabel: 'Holidays',
-    holidaySubtags: ['christmas', 'new-year'],
+    holidaySubtags: ['christmas'],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 319000,
@@ -617,10 +645,12 @@ export const READY_MADE_SKUS = [
     isNew: true,
     itemsIncluded: ['Hot Cocoa Kit', 'Candy Cane', 'Gingerbread Man Cookies'],
     summary: 'Everything needed for a warm, sweet December evening by the tree.',
+    lidImage: './assets/images/lids/lid-crimson-green.jpg',
+    lidLabel: 'Crimson Red Blank Lid • Pine Green Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/festive-tea-box.jpg',
-      './assets/images/christmas-merry-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/cozy-christmas-petite.jpg',
+      './assets/images/lids/lid-crimson-green.jpg'
     ]
   },
   {
@@ -629,7 +659,7 @@ export const READY_MADE_SKUS = [
     name: 'Cozy Christmas',
     occasion: 'holidays',
     occasionLabel: 'Holidays',
-    holidaySubtags: ['christmas', 'new-year'],
+    holidaySubtags: ['christmas'],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 719000,
@@ -639,19 +669,215 @@ export const READY_MADE_SKUS = [
     isNew: true,
     itemsIncluded: ['Hot Cocoa Kit', 'Candy Cane', 'Gingerbread Man Cookies', 'Christmas Scented Candle', 'Mini Snow Globe', 'Christmas Stocking'],
     summary: 'Six nostalgic holiday delights featuring a winter snow globe, cocoa kit, candle, and festive treats.',
+    lidImage: './assets/images/lids/lid-forest-green.jpg',
+    lidLabel: 'Forest Green Blank Lid • Crimson Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/festive-tea-box.jpg',
-      './assets/images/christmas-merry-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/cozy-christmas-grand.jpg',
+      './assets/images/lids/lid-forest-green.jpg'
     ]
   },
+
+  /* --- HOLIDAYS: NEW YEAR (2 SKUs — product.docx 2.6) --- */
+  {
+    id: 'new-beginnings-petite',
+    designId: 'new-beginnings',
+    name: 'New Beginnings',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['new-year'],
+    size: 'petite',
+    sizeLabel: 'Petite',
+    price: 329000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Butter Cookies', 'Mini Candy Jar', 'Chocolate Box'],
+    summary: 'A joyful Lunar New Year trio of classic butter cookies, festive candies, and chocolates in auspicious scarlet red.',
+    lidImage: './assets/images/lids/lid-newyear-red.jpg',
+    lidLabel: 'Festive Scarlet Red Blank Lid • Gold Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
+    images: [
+      './assets/images/ready-made/new-beginnings-petite.jpg',
+      './assets/images/lids/lid-newyear-red.jpg'
+    ]
+  },
+  {
+    id: 'new-beginnings-grand',
+    designId: 'new-beginnings',
+    name: 'New Beginnings',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['new-year'],
+    size: 'grand',
+    sizeLabel: 'Grand',
+    price: 649000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Butter Cookies', 'Mini Candy Jar', 'Chocolate Box', 'Reed Diffuser', 'Ceramic Mug'],
+    summary: 'A generous New Year gifting box combining sweet treats, a home fragrance reed diffuser, and ceramic mug.',
+    lidImage: './assets/images/lids/lid-newyear-red.jpg',
+    lidLabel: 'Festive Scarlet Red Blank Lid • Gold Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
+    images: [
+      './assets/images/ready-made/new-beginnings-grand.jpg',
+      './assets/images/lids/lid-newyear-red.jpg'
+    ]
+  },
+
+  /* --- HOLIDAYS: VALENTINE (2 SKUs — product.docx 2.6) --- */
+  {
+    id: 'sweet-moments-petite',
+    designId: 'sweet-moments',
+    name: 'Sweet Moments',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['valentine'],
+    size: 'petite',
+    sizeLabel: 'Petite',
+    price: 399000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Scented Candle', 'Chocolate Box', 'Mini Plushie'],
+    summary: 'A romantic pastel-lavender Valentine box uniting warm candle glow, artisan chocolates, and an adorable plush bear.',
+    lidImage: './assets/images/lids/lid-lavender.jpg',
+    lidLabel: 'Pastel Lavender Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
+    images: [
+      './assets/images/ready-made/sweet-moments-petite.jpg',
+      './assets/images/lids/lid-lavender.jpg'
+    ]
+  },
+  {
+    id: 'sweet-moments-grand',
+    designId: 'sweet-moments',
+    name: 'Sweet Moments',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['valentine'],
+    size: 'grand',
+    sizeLabel: 'Grand',
+    price: 699000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Scented Candle', 'Chocolate Box', 'Mini Plushie', 'Reed Diffuser', 'Butter Cookies'],
+    summary: 'A complete five-piece romantic Valentine curation pairing home fragrances, sweet indulgences, and a keepsake bear.',
+    lidImage: './assets/images/lids/lid-lavender.jpg',
+    lidLabel: 'Pastel Lavender Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
+    images: [
+      './assets/images/ready-made/sweet-moments-grand.jpg',
+      './assets/images/lids/lid-lavender.jpg'
+    ]
+  },
+
+  /* --- HOLIDAYS: WOMEN'S DAY (2 SKUs — product.docx 2.6) --- */
+  {
+    id: 'her-moment-petite',
+    designId: 'her-moment',
+    name: 'Her Moment',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['womens-day'],
+    size: 'petite',
+    sizeLabel: 'Petite',
+    price: 359000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Hand Cream', 'Scented Candle', 'Hair Claw Clip'],
+    summary: 'A graceful blush-rose Women’s Day trio crafted for self-care, relaxation, and effortless everyday charm.',
+    lidImage: './assets/images/lids/lid-blush-pink.jpg',
+    lidLabel: 'Blush Rose Pink Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
+    images: [
+      './assets/images/ready-made/her-moment-petite.jpg',
+      './assets/images/lids/lid-blush-pink.jpg'
+    ]
+  },
+  {
+    id: 'her-moment-grand',
+    designId: 'her-moment',
+    name: 'Her Moment',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['womens-day'],
+    size: 'grand',
+    sizeLabel: 'Grand',
+    price: 629000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Hand Cream', 'Scented Candle', 'Hair Claw Clip', 'Chocolate Box', 'Ceramic Mug'],
+    summary: 'A five-piece Women’s Day tribute combining soothing beauty essentials, artisan chocolates, and a floral ceramic mug.',
+    lidImage: './assets/images/lids/lid-blush-pink.jpg',
+    lidLabel: 'Blush Rose Pink Blank Lid • Ready for Name Engraving',
+    lidTextTone: 'burgundy',
+    images: [
+      './assets/images/ready-made/her-moment-grand.jpg',
+      './assets/images/lids/lid-blush-pink.jpg'
+    ]
+  },
+
+  /* --- HOLIDAYS: MEN'S DAY (2 SKUs — product.docx 2.6) --- */
+  {
+    id: 'for-him-petite',
+    designId: 'for-him',
+    name: 'For Him',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['mens-day'],
+    size: 'petite',
+    sizeLabel: 'Petite',
+    price: 399000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Tumbler', 'Mini Notebook', 'Butter Cookies'],
+    summary: 'A sharp matte-espresso Men’s Day curation with an insulated tumbler, daily notebook, and classic butter cookies.',
+    lidImage: './assets/images/lids/lid-charcoal-black.jpg',
+    lidLabel: 'Matte Espresso Charcoal Blank Lid • Ready for Gold Engraving',
+    lidTextTone: 'gold',
+    images: [
+      './assets/images/ready-made/for-him-petite.jpg',
+      './assets/images/lids/lid-charcoal-black.jpg'
+    ]
+  },
+  {
+    id: 'for-him-grand',
+    designId: 'for-him',
+    name: 'For Him',
+    occasion: 'holidays',
+    occasionLabel: 'Holidays',
+    holidaySubtags: ['mens-day'],
+    size: 'grand',
+    sizeLabel: 'Grand',
+    price: 699000,
+    badge: 'New',
+    isBestSeller: false,
+    isNew: true,
+    itemsIncluded: ['Tumbler', 'Reed Diffuser', 'Ceramic Mug', 'Chocolate Box', 'Decorative Keychain'],
+    summary: 'A refined charcoal-grey five-item Men’s Day gift box crafted for modern style, workspace comfort, and daily enjoyment.',
+    lidImage: './assets/images/lids/lid-charcoal-grey.jpg',
+    lidLabel: 'Matte Charcoal Grey Blank Lid • Silver Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
+    images: [
+      './assets/images/ready-made/for-him-grand.jpg',
+      './assets/images/lids/lid-charcoal-grey.jpg'
+    ]
+  },
+
+  /* --- EVENTS (4 SKUs) --- */
   {
     id: 'little-celebration-petite',
     designId: 'little-celebration',
     name: 'Little Celebration',
     occasion: 'events',
     occasionLabel: 'Events',
-    holidaySubtags: ['new-year'],
+    holidaySubtags: [],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 299000,
@@ -660,10 +886,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Mini Room Spray', 'Butter Cookies', 'Decorative Keychain'],
     summary: 'A versatile, budget-friendly token of appreciation for club events, parties, and milestones.',
+    lidImage: './assets/images/lids/lid-plum-burgundy.jpg',
+    lidLabel: 'Royal Plum Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/corp-event-box.jpg',
-      './assets/images/new-aroma-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/little-celebration-petite.jpg',
+      './assets/images/lids/lid-plum-burgundy.jpg'
     ]
   },
   {
@@ -672,7 +900,7 @@ export const READY_MADE_SKUS = [
     name: 'Little Celebration',
     occasion: 'events',
     occasionLabel: 'Events',
-    holidaySubtags: ['new-year'],
+    holidaySubtags: [],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 579000,
@@ -681,10 +909,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Mini Room Spray', 'Ceramic Mug', 'Butter Cookies', 'Chocolate Box', 'Decorative Keychain'],
     summary: 'A refined five-item gift box crafted for farewells, team milestones, and special gatherings.',
+    lidImage: './assets/images/lids/lid-plum-burgundy.jpg',
+    lidLabel: 'Royal Plum Blank Lid • Burgundy Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/corp-event-box.jpg',
-      './assets/images/corp-vip-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/little-celebration-grand.jpg',
+      './assets/images/lids/lid-plum-burgundy.jpg'
     ]
   },
   {
@@ -693,7 +923,7 @@ export const READY_MADE_SKUS = [
     name: 'Thank You',
     occasion: 'events',
     occasionLabel: 'Events',
-    holidaySubtags: ['womens-day'],
+    holidaySubtags: [],
     size: 'petite',
     sizeLabel: 'Petite',
     price: 309000,
@@ -702,10 +932,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Hand Cream', 'Chocolate Box', 'Decorative Keychain'],
     summary: 'A warm, graceful way to express sincere gratitude to mentors, colleagues, or friends.',
+    lidImage: './assets/images/lids/lid-ruby-burgundy.jpg',
+    lidLabel: 'Ruby Burgundy Blank Lid • Crimson Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/corp-vip-box.jpg',
-      './assets/images/hero-showcase.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/thank-you-petite.jpg',
+      './assets/images/lids/lid-ruby-burgundy.jpg'
     ]
   },
   {
@@ -714,7 +946,7 @@ export const READY_MADE_SKUS = [
     name: 'Thank You',
     occasion: 'events',
     occasionLabel: 'Events',
-    holidaySubtags: ['womens-day', 'mens-day'],
+    holidaySubtags: [],
     size: 'grand',
     sizeLabel: 'Grand',
     price: 729000,
@@ -723,10 +955,12 @@ export const READY_MADE_SKUS = [
     isNew: false,
     itemsIncluded: ['Reed Diffuser', 'Hand Cream', 'Ceramic Mug', 'Chocolate Box', 'Butter Cookies', 'Decorative Keychain'],
     summary: 'Our most distinguished six-piece gratitude curation featuring a reed diffuser and ceramic mug.',
+    lidImage: './assets/images/lids/lid-ruby-burgundy.jpg',
+    lidLabel: 'Ruby Burgundy Blank Lid • Crimson Ribbon • Ready for Gold Engraving',
+    lidTextTone: 'gold',
     images: [
-      './assets/images/corp-vip-box.jpg',
-      './assets/images/new-aroma-box.jpg',
-      './assets/images/finished-box-closed.jpg'
+      './assets/images/ready-made/thank-you-grand.jpg',
+      './assets/images/lids/lid-ruby-burgundy.jpg'
     ]
   }
 ];
